@@ -1,0 +1,281 @@
+{% extends 'base_groups.html' %}
+{% load static %}
+
+{% block title %}{{ action }} un groupe - StudySpark{% endblock %}
+
+{% block content %}
+<main>
+  <!-- breadcrumb -->
+  <div class="breadcrumb__area include-bg pt-150 pb-100 breadcrumb__overlay" data-background="/assets/img/breadcrumb/breadcrumb-bg-2.jpg">
+    <div class="container">
+      <div class="row">
+        <div class="col-xxl-12">
+          <div class="breadcrumb__content p-relative z-index-1 text-center">
+            <h2 class="breadcrumb__title mb-3">{{ action }} un groupe</h2>
+            <div class="breadcrumb__list">
+              <span><a href="/">Accueil</a></span>
+              <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+              <span><a href="{% url 'groups:list' %}">Groupes</a></span>
+              <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+              <span>{{ action }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- form section -->
+  <section class="course__area pt-80 pb-120">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="create-group-form">
+            <div class="text-center mb-5">
+              <h3 class="mb-2">{{ action }} votre groupe d'étude</h3>
+              <p class="text-muted">Créez une communauté d'apprentissage pour partager vos connaissances</p>
+            </div>
+            
+            <form id="group-form" method="post" enctype="multipart/form-data" novalidate>
+              {% csrf_token %}
+              {% if form.non_field_errors %}
+              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+              {% endif %}
+              
+              <div class="row">
+                <div class="col-md-12 mb-4">
+                  <div class="form-group">
+                    <label class="form-label d-flex align-items-center justify-content-between">
+                      <span><i class="fa fa-heading me-2"></i>Nom du groupe</span>
+                      <button type="button" class="tp-btn tp-btn-3 btn-sm" id="ai-name-btn">
+                        <i class="fa fa-magic me-1"></i>S'inspirer
+                      </button>
+                    </label>
+                    <div class="input-group input-group-sm mb-2">
+                      <input type="text" id="ai-name-prompt" class="form-control" placeholder="Posez une question à l'IA (optionnel)">
+                    </div>
+                    {{ form.name }}
+                    <div class="small text-danger mt-1" data-moderation-status-for="id_name" style="display:none">Vérification du langage inapproprié…</div>
+                    {% if form.name.errors %}
+                    <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.name.errors %}{{ e }}<br>{% endfor %}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                <div class="col-md-12 mb-4">
+                  <div class="form-group">
+                    <label class="form-label d-flex align-items-center justify-content-between">
+                      <span><i class="fa fa-align-left me-2"></i>Description</span>
+                      <button type="button" class="tp-btn tp-btn-3 btn-sm" id="ai-desc-btn">
+                        <i class="fa fa-magic me-1"></i>S'inspirer
+                      </button>
+                    </label>
+                    <div class="input-group input-group-sm mb-2">
+                      <input type="text" id="ai-desc-prompt" class="form-control" placeholder="Décrivez ce que vous souhaitez (optionnel)">
+                    </div>
+                    {{ form.description }}
+                    <div class="small text-danger mt-1" data-moderation-status-for="id_description" style="display:none">Vérification du langage inapproprié…</div>
+                    {% if form.description.errors %}
+                    <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.description.errors %}{{ e }}<br>{% endfor %}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                <div class="col-md-12 mb-4">
+                  <div class="form-group">
+                    <label class="form-label"><i class="fa fa-image me-2"></i>Image du groupe</label>
+                    <div class="input-group">
+                      {{ form.image }}
+                      <label class="input-group-text" for="{{ form.image.id_for_label }}">Choisir un fichier</label>
+                    </div>
+                    <div class="form-text">Formats acceptés: JPG, PNG, GIF. Taille maximale: 5MB.</div>
+                    {% if form.image.errors %}
+                    <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.image.errors %}{{ e }}<br>{% endfor %}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                  <div class="form-group">
+                    <label class="form-label"><i class="fa fa-graduation-cap me-2"></i>Niveau</label>
+                    {{ form.level }}
+                    {% if form.level.errors %}
+                    <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.level.errors %}{{ e }}<br>{% endfor %}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                  <div class="form-group">
+                    <label class="form-label"><i class="fa fa-book me-2"></i>Matière</label>
+                    {{ form.subject }}
+                    {% if form.subject.errors %}
+                    <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.subject.errors %}{{ e }}<br>{% endfor %}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                <div class="col-md-12 mb-4">
+                  <div class="form-group">
+                    <label class="form-label"><i class="fa fa-tags me-2"></i>Tags</label>
+                    {{ form.tags }}
+                    <div class="form-text">Séparez les tags par des virgules (ex: révision, examen, mathématiques)</div>
+                    <div class="small text-danger mt-1" data-moderation-status-for="id_tags" style="display:none">Vérification du langage inapproprié…</div>
+                    {% if form.tags.errors %}
+                    <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.tags.errors %}{{ e }}<br>{% endfor %}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              
+              <div class="d-flex justify-content-between mt-4">
+                <a href="{% url 'groups:list' %}" class="tp-btn tp-btn-3">
+                  <i class="fa fa-arrow-left me-2"></i>Annuler
+                </a>
+                <button class="tp-btn" type="submit">
+                  <i class="fa fa-check me-2"></i>{{ action }} le groupe
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function(){
+    function getVal(sel){ const el=document.querySelector(sel); return el? (el.value||'') : ''; }
+    function csrftoken(){ const m=document.cookie.match(/csrftoken=([^;]+)/); return m?m[1]:''; }
+    async function suggest(field){
+      const prompt = field==='name' ? getVal('#ai-name-prompt') : getVal('#ai-desc-prompt');
+      let topic = (prompt||'').trim();
+      if (!topic){
+        const parts = [];
+        parts.push('niveau: '+ getVal('#id_level'));
+        parts.push('matière: '+ getVal('#id_subject'));
+        const tags = getVal('#id_tags'); if (tags) parts.push('tags: '+tags);
+        const name = getVal('#id_name'); if (name) parts.push('nom: '+name);
+        topic = parts.join(', ');
+      }
+      const url = new URL('{% url "groups:ai_suggest" %}', window.location.origin);
+      url.searchParams.set('kind','group');
+      url.searchParams.set('field', field);
+      url.searchParams.set('topic', topic);
+      const res = await fetch(url.toString(), {headers:{'X-Requested-With':'XMLHttpRequest'}});
+      const data = await res.json();
+      return (data && data.text) ? data.text : '';
+    }
+    const nameBtn = document.getElementById('ai-name-btn');
+    const descBtn = document.getElementById('ai-desc-btn');
+    if (nameBtn){ nameBtn.addEventListener('click', async ()=>{
+      nameBtn.disabled = true; nameBtn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i>...';
+      try { const s = await suggest('name'); if (s) document.getElementById('id_name').value = s; }
+      finally { nameBtn.disabled=false; nameBtn.innerHTML = '<i class="fa fa-magic me-1"></i>S\'inspirer'; }
+    });}
+    if (descBtn){ descBtn.addEventListener('click', async ()=>{
+      descBtn.disabled = true; descBtn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i>...';
+      try { const s = await suggest('description'); if (s) document.getElementById('id_description').value = s; }
+      finally { descBtn.disabled=false; descBtn.innerHTML = '<i class="fa fa-magic me-1"></i>S\'inspirer'; }
+    });}
+  })();
+  </script>
+<script>
+  (function(){
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+    const fields = ['id_name','id_description','id_tags'];
+    const pending = {};
+    function setStatus(id, text, show){
+      const el = document.querySelector(`[data-moderation-status-for="${id}"]`);
+      if (!el) return;
+      el.textContent = text || 'Vérification du langage inapproprié…';
+      el.style.display = show ? '' : 'none';
+    }
+    function debounceModerate(input){
+      const id = input.id;
+      if (pending[id]) clearTimeout(pending[id]);
+      pending[id] = setTimeout(async ()=>{
+        const text = (input.value||'').trim();
+        if (!text){ setStatus(id, '', false); return; }
+        setStatus(id, 'Vérification du langage inapproprié…', true);
+        try{
+          const res = await fetch('{% url "groups:moderate_text" %}', {
+            method: 'POST',
+            headers: {'X-Requested-With':'XMLHttpRequest','X-CSRFToken': getCookie('csrftoken'), 'Content-Type':'application/json'},
+            body: JSON.stringify({text})
+          });
+          const data = await res.json();
+          if (data && data.ok){
+            if (data.clean){ setStatus(id, '', false); }
+            else { setStatus(id, 'Langage inapproprié détecté. Veuillez reformuler.', true); }
+          } else {
+            setStatus(id, '', false);
+          }
+        } catch(e){ setStatus(id, '', false); }
+      }, 450);
+    }
+    fields.forEach(fid=>{
+      const el = document.getElementById(fid);
+      if (!el) return;
+      ['input','blur','change'].forEach(ev=> el.addEventListener(ev, ()=>debounceModerate(el)));
+    });
+
+    // On-submit blocking moderation
+  const form = document.getElementById('group-form');
+    if (form){
+      let submitting = false;
+      form.addEventListener('submit', async function(e){
+        if (submitting) return; // already validated and submitting
+        e.preventDefault();
+        submitting = true;
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn){ 
+          btn.disabled=true; 
+          btn.dataset._txt = btn.innerHTML; 
+          btn.innerHTML='<i class="fa fa-spinner fa-spin me-2"></i>Vérification…'; 
+        }
+        let flagged = false;
+        for (const fid of fields){
+          const el = document.getElementById(fid);
+          if (!el) continue;
+          const text = (el.value||'').trim();
+          if (!text){ setStatus(fid, '', false); continue; }
+          setStatus(fid, 'Vérification du langage inapproprié…', true);
+          try{
+            const res = await fetch('{% url "groups:moderate_text" %}', {
+              method: 'POST',
+              headers: {'X-Requested-With':'XMLHttpRequest','X-CSRFToken': getCookie('csrftoken'), 'Content-Type':'application/json'},
+              body: JSON.stringify({text})
+            });
+            const data = await res.json();
+            if (data && data.ok){
+              if (data.clean){ setStatus(fid, '', false); }
+              else { setStatus(fid, 'Langage inapproprié détecté. Veuillez reformuler.', true); flagged = true; }
+            } else { setStatus(fid, '', false); }
+          } catch(e){ setStatus(fid, '', false); }
+        }
+        if (flagged){
+          if (btn){ 
+            btn.disabled=false; 
+            btn.innerHTML = btn.dataset._txt || '<i class="fa fa-check me-2"></i>Créer le groupe'; 
+          }
+          submitting = false;
+          return; // keep form open
+        }
+        // All clean => submit
+        form.submit();
+      });
+    }
+  })();
+</script>
+{% endblock %}

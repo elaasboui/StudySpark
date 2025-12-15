@@ -1,0 +1,335 @@
+{% extends 'base_groups.html' %}
+{% block title %}{{ thread.title }} - {{ group.name }}{% endblock %}
+{% block content %}
+<section class="group-hero">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+      <div class="mb-3 mb-md-0">
+        <h1 class="mb-1">{{ thread.title }}</h1>
+        <div class="small text-muted">{{ group.name }}</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="tp-btn tp-btn-3" href="{% url 'groups:threads' group.pk %}">
+          <i class="fa fa-arrow-left me-2"></i>Retour aux sujets
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tp-section pt-40 pb-60">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="tp-card p-4 mb-4 shadow-sm rounded-3">
+          <div class="d-flex align-items-center mb-4">
+            <div class="me-3">
+              <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                <i class="fa fa-user text-white"></i>
+              </div>
+            </div>
+            <div>
+              <strong>{{ thread.author.username }}</strong>
+              <div class="small text-muted">
+                <i class="fa fa-calendar me-1"></i> {{ thread.created_at|date:"d/m/Y H:i" }}
+              </div>
+            </div>
+            <div class="ms-auto">
+              <span class="badge bg-primary rounded-pill">{{ posts|length }} message{% if posts|length != 1 %}s{% endif %}</span>
+            </div>
+          </div>
+          <h4 class="mb-0"><i class="fa fa-comments me-2"></i>Discussion</h4>
+        </div>
+
+        <div id="post-list" data-thread-id="{{ thread.pk }}">
+          {% for p in posts %}
+          <div class="tp-card p-4 mb-3 shadow-sm rounded-3 post-item" data-post-id="{{ p.pk }}">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="d-flex align-items-center">
+                <div class="me-3">
+                  <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fa fa-user text-white"></i>
+                  </div>
+                </div>
+                <div>
+                  <strong>{{ p.author.username }}</strong>
+                  <div class="small text-muted">{{ p.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+              </div>
+              {% if can_moderate or p.author_id == user.id %}
+              <form method="post" action="{% url 'groups:post_delete' group.pk thread.pk p.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Supprimer ce message ?');" type="submit">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+            <div class="ps-5">
+              <p class="mb-0">{{ p.body|linebreaks }}</p>
+            </div>
+          </div>
+          {% empty %}
+          <div class="tp-card p-5 text-center">
+            <i class="fa fa-comment fa-3x text-muted mb-3"></i>
+            <h5 class="mb-2">Aucun message pour le moment</h5>
+            <p class="text-muted mb-0">Soyez le premier à participer à cette discussion.</p>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="tp-card p-4 mt-4 shadow-sm rounded-3">
+          <h5 class="mb-3"><i class="fa fa-reply me-2"></i>Répondre à la discussion</h5>
+          {% if is_member %}
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Votre message</label>
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="me-2" style="flex: 1;">
+                  <input type="text" id="ai-reply-prompt" class="form-control form-control-sm" placeholder="Précisez votre demande à l'IA (optionnel)">
+                </div>
+                <button type="button" class="tp-btn tp-btn-3 btn-sm" id="ai-reply-btn">
+                  <i class="fa fa-magic me-1"></i>S'inspirer
+                </button>
+              </div>
+              {{ form.body }}
+              {{ form.body.errors.as_ul }}
+              <div class="small text-danger mt-1" data-moderation-status-for="id_body" style="display:none">Vérification du langage inapproprié…</div>
+            </div>
+            <button class="tp-btn w-100" type="submit">
+              <i class="fa fa-paper-plane me-2"></i>Publier votre réponse
+            </button>
+          </form>
+          {% else %}
+          <div class="alert alert-info">
+            <h5 class="alert-heading"><i class="fa fa-info-circle me-2"></i>Accès restreint</h5>
+            <p>Vous devez rejoindre ce groupe pour participer à la discussion.</p>
+            <a class="tp-btn tp-btn-3" href="{% url 'groups:join' group.pk %}">
+              <i class="fa fa-user-plus me-2"></i>Rejoindre le groupe
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      
+      <div class="col-lg-4">
+        <div class="tp-card p-4 sticky-top" style="top: 100px;">
+          <h5 class="mb-3"><i class="fa fa-info-circle me-2"></i>À propos du sujet</h5>
+          <div class="mb-3">
+            <strong>{{ thread.title }}</strong>
+            <div class="small text-muted mt-1">
+              <i class="fa fa-user me-1"></i> Créé par {{ thread.author.username }}<br>
+              <i class="fa fa-calendar me-1"></i> {{ thread.created_at|date:"d/m/Y H:i" }}<br>
+              <i class="fa fa-comment me-1"></i> {{ posts|length }} message{% if posts|length != 1 %}s{% endif %}
+            </div>
+          </div>
+          <div class="d-grid gap-2">
+            <a class="tp-btn tp-btn-3" href="{% url 'groups:threads' group.pk %}">
+              <i class="fa fa-arrow-left me-2"></i>Retour aux sujets
+            </a>
+            {% if group.image %}
+              <img src="{{ group.image.url }}" alt="{{ group.name }}" class="rounded mt-3" style="width: 100%;">
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function() {
+    const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${wsScheme}://${window.location.host}/ws/groups/{{ group.pk }}/forum/`);
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      const list = document.getElementById('post-list');
+      const currentThreadId = list ? list.dataset.threadId : null;
+      if (!data || data.type !== 'post.created' || String(data.thread_id) !== String(currentThreadId)) return;
+      const card = document.createElement('div');
+      card.className = 'tp-card p-4 mb-3 shadow-sm rounded-3 post-item';
+      card.innerHTML = `
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="d-flex align-items-center">
+            <div class="me-3">
+              <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                <i class="fa fa-user text-white"></i>
+              </div>
+            </div>
+            <div>
+              <strong>${data.author}</strong>
+              <div class="small text-muted">${new Date().toLocaleString()}</div>
+            </div>
+          </div>
+        </div>
+        <div class="ps-5">
+          <p class="mb-0">${(data.body||'').replace(/\n/g,'<br/>')}</p>
+        </div>
+      `;
+      list.appendChild(card);
+      
+      // Update post count
+      const badge = document.querySelector('.badge');
+      if (badge) {
+        const count = parseInt(badge.textContent) || 0;
+        badge.textContent = `${count + 1} message${count + 1 !== 1 ? 's' : ''}`;
+      }
+    };
+  })();
+</script>
+<script>
+  (function(){
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+    function setStatus(text, show){
+      const el = document.querySelector('[data-moderation-status-for="id_body"]');
+      if (!el) return;
+      el.textContent = text || 'Vérification du langage inapproprié…';
+      el.style.display = show ? '' : 'none';
+    }
+    const form = (function(){ const ta = document.getElementById('id_body'); return ta ? ta.closest('form') : null; })();
+    if (!form) return;
+    let submitting = false;
+    form.addEventListener('submit', async function(e){
+      if (submitting) return;
+      e.preventDefault();
+      submitting = true;
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn){ 
+        btn.disabled = true; 
+        btn.dataset._txt = btn.innerHTML; 
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin me-2"></i>Vérification…'; 
+      }
+      const input = document.getElementById('id_body');
+      let flagged = false;
+      const text = (input?.value||'').trim();
+      if (text){
+        setStatus('Vérification du langage inapproprié…', true);
+        try{
+          const res = await fetch('{% url "groups:moderate_text" %}', {
+            method: 'POST',
+            headers: {'X-Requested-With':'XMLHttpRequest','X-CSRFToken': getCookie('csrftoken'), 'Content-Type':'application/json'},
+            body: JSON.stringify({text})
+          });
+          const data = await res.json();
+          if (data && data.ok){
+            if (data.clean){ setStatus('', false); }
+            else { setStatus('Langage inapproprié détecté. Veuillez reformuler.', true); flagged = true; }
+          } else { setStatus('', false); }
+        } catch(e){ setStatus('', false); }
+      }
+      if (flagged){ 
+        if (btn){ 
+          btn.disabled=false; 
+          btn.innerHTML = btn.dataset._txt || '<i class="fa fa-paper-plane me-2"></i>Publier votre réponse'; 
+        } 
+        submitting = false; 
+        return; 
+      }
+      form.submit();
+    });
+  })();
+</script>
+<script>
+  (function(){
+    const btn = document.getElementById('ai-reply-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async ()=>{
+      try{
+        btn.disabled=true; 
+        btn.innerHTML='<i class="fa fa-spinner fa-spin me-1"></i>...';
+        const url = new URL('{% url "groups:ai_suggest" %}', window.location.origin);
+        url.searchParams.set('kind','post');
+        url.searchParams.set('field','body');
+        const prompt = (document.getElementById('ai-reply-prompt')?.value || '').trim();
+        url.searchParams.set('topic', prompt || 'Sujet: {{ thread.title|escapejs }} — Groupe: {{ group.name|escapejs }}');
+        const res = await fetch(url.toString(), {headers:{'X-Requested-With':'XMLHttpRequest'}});
+        const data = await res.json();
+        if (data && data.text){
+          const ta = document.getElementById('id_body');
+          if (ta) ta.value = data.text;
+        } else {
+          console.error('AI suggestion failed:', data);
+        }
+      } catch (error) {
+        console.error('AI suggestion error:', error);
+      } finally { 
+        btn.disabled=false; 
+        btn.innerHTML = "<i class='fa fa-magic me-1'></i>S'inspirer"; 
+      }
+    });
+  })();
+</script>
+<script>
+  (function(){
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+    const input = document.getElementById('id_body');
+    const pending = { };
+    function setStatus(text, show){
+      const el = document.querySelector('[data-moderation-status-for="id_body"]');
+      if (!el) return;
+      el.textContent = text || 'Vérification du langage inapproprié…';
+      el.style.display = show ? '' : 'none';
+    }
+    function debounceModerate(){
+      if (!input) return;
+      if (pending.t) clearTimeout(pending.t);
+      pending.t = setTimeout(async ()=>{
+        const text = (input.value||'').trim();
+        if (!text){ setStatus('', false); return; }
+        setStatus('Vérification du langage inapproprié…', true);
+        try{
+          const res = await fetch('{% url "groups:moderate_text" %}', {
+            method: 'POST',
+            headers: {'X-Requested-With':'XMLHttpRequest','X-CSRFToken': getCookie('csrftoken'), 'Content-Type':'application/json'},
+            body: JSON.stringify({text})
+          });
+          const data = await res.json();
+          if (data && data.ok){
+            if (data.clean){ setStatus('', false); }
+            else { setStatus('Langage inapproprié détecté. Veuillez reformuler.', true); }
+          } else { setStatus('', false); }
+        } catch(e){ setStatus('', false); }
+      }, 450);
+    }
+    if (input){ ['input','blur','change'].forEach(ev=> input.addEventListener(ev, debounceModerate)); }
+  })();
+</script>
+<style>
+  .post-item {
+    border-left: 4px solid #10b981;
+    transition: all 0.3s ease;
+  }
+  
+  .post-item:hover {
+    border-left-color: #34d399;
+    transform: translateX(5px);
+  }
+  
+  .form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+  }
+  
+  .form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  }
+  
+  .bg-secondary {
+    background-color: #64748b !important;
+  }
+</style>
+{% endblock %}

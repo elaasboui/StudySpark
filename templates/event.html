@@ -1,0 +1,749 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="no-js" lang="zxx">
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <title>StudySpark</title>
+   <meta name="description" content="">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+   <!-- Place favicon.ico in the root directory -->
+   <link rel="shortcut icon" type="image/x-icon" href="assets/img/logo/image.png">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+   <link rel="stylesheet" href="{% static 'css/meanmenu.css' %}">
+   <link rel="stylesheet" href="{% static 'css/animate.css' %}">
+   <link rel="stylesheet" href="{% static 'css/slick.css' %}">
+   <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+   <link rel="stylesheet" href="{% static 'css/nice-select.css' %}">
+   <link rel="stylesheet" href="{% static 'css/font-awesome-pro.css' %}">
+   <link rel="stylesheet" href="{% static 'css/elegent-icons.css' %}">
+   <link rel="stylesheet" href="{% static 'css/spacing.css' %}">
+   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+   <!-- Preloader and other header content remains the same -->
+{% load static %}
+      <header>
+         <div class="tp-header__area tp-header__transparent">
+            <div class="tp-header__main" id="header-sticky">
+               <div class="container">
+                  <div class="row align-items-center">
+                     <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-6">
+                        <div class="logo has-border">
+                           <a href="index.html">
+                              <img src="assets/img/logo/image.png" alt="logo" style="width:190px; height:85px;">
+                           </a>
+                        </div>
+                     </div>
+                     <div class="col-xxl-6 col-xl-6 col-lg-7 d-none d-lg-block">
+                        <div class="main-menu">
+                           <nav id="mobile-menu">
+                              <ul>
+                                 <li >
+                                    <a href="index.html">Home</a>
+                                    
+                                    
+                                 
+                                 </li>
+                                 <li>
+                                    <a href="about-us.html">About</a>
+                                 </li>
+                                 <li>
+                                    <a href="{% url 'groups:list' %}">groups</a>
+                                 </li>
+                                 <li class="has-dropdown">
+                                    <a href="course.html">Courses</a>
+                                    <ul class="submenu">
+                                       <li><a href="course-list.html">Courses List</a></li>
+                                       <li><a href="course.html">Courses Grid</a></li>
+                                       <li><a href="course-details.html">Course Details</a></li>
+                                       <li><a href="cart.html">Cart</a></li>
+                                       <li><a href="checkout.html">Checkout</a></li>
+                                    </ul>
+                                 </li>
+                                 <li class="has-dropdown">
+                                    <a href="#">Pages</a>
+                                    <ul class="submenu">
+                                       <li><a href="event.html">Events</a></li>
+                                       <li><a href="event-details.html">Event Details</a></li>
+                                       <li><a href="instructor.html">Instructor V1</a></li>
+                                       <li><a href="instructor-2.html">Instructor V2</a></li>
+                                       <li><a href="instructor-details.html">Instructor Details</a></li>
+                                       <li><a href="wishlist.html">Wishlist</a></li>
+                                       {% if request.user.is_authenticated %}
+                                       <li><a href="blog.html">View profil</a></li>
+                                       <li><a href="/auth/logout/">Logout</a></li>
+                                       {% else %}
+                                       <li><a href="/signin/">Sign In</a></li>
+                                       <li>                                       <li><a href="/signup/">Sign Up</a></li>
+</li>
+                                       {% endif %}
+                                       <li><a href="faq.html">Faq</a></li>
+                                       <li><a href="404.html">404</a></li>
+                                    </ul>
+                                 </li>
+                                 <li>
+                                    <a href="event.html">Events</a>
+                                 </li>
+                               <li>
+                                  <a href="{% url 'activities:list' %}">Activities</a>
+                                 </li>
+                           
+                              </ul>
+                           </nav>
+                        </div>
+                     </div>
+                     <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6 col-6">
+                        <div class="tp-header__main-right d-flex justify-content-end align-items-center pl-30">
+                           <div class="header-acttion-btns d-flex align-items-center d-none d-md-flex">
+                              {% if user.is_authenticated %}
+                           <li class="has-dropdown">
+                                    <a href="blog.html">
+    <i class="fa fa-user" style="color: aliceblue; width: 100px;"></i>
+</a>
+
+
+                                 </li>
+
+                              <a href="{% url 'logout' %}" class="tp-btn br-0">
+                                 <span>Logout</span>
+                                 <div class="transition"></div>
+                              </a>
+                              {% else %}
+                              <a href="tel:+(443)003030266" class="tp-phone-btn d-none d-xl-block"><i class="fa-thin fa-phone"></i>+(443)00
+                                 303 0266 <span></span></a>
+                              <a href="{% url 'signin' %}" class="tp-btn br-0">
+                                 <span>Sign In <i class="fa-regular fa-arrow-right"></i> </span>
+                                 <div class="transition"></div>
+                              </a>
+                              {% endif %}
+                           </div>
+                           <div class="tp-header__hamburger ml-50 d-lg-none">
+                              <button class="hamburger-btn offcanvas-open-btn">
+                                 <span></span>
+                                 <span></span>
+                                 <span></span>
+                              </button>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </header>
+     <main>
+      <!-- Breadcrumb -->
+      <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay"
+           data-background="{% static 'img/breadcrumb/event.jpg' %}">
+         <div class="container text-center">
+            <h3 class="breadcrumb__title">Events</h3>
+            <div class="breadcrumb__list">
+               <span><a href="{% url 'home' %}">Home</a></span>
+               <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+               <span>Events</span>
+            </div>
+         </div>
+      </div>
+
+      <!-- Events section -->
+      <div class="tp-event-3__section pt-120 pb-120" >
+         <div class="container">
+            <div class="row">
+               
+               <!-- LEFT SIDEBAR FILTERS -->
+               <div class="col-lg-3 mb-4">
+                  <div class="card p-3 shadow-sm">
+                     <h5 class="mb-3"><i class="fa-solid fa-filter me-2"></i>Filters</h5>
+                     <form method="get" id="filter-form">
+                        <!-- Search bar -->
+                        <div class="mb-3">
+                           <input type="text" name="search" class="form-control" placeholder="Search an event.." value="{{ request.GET.search }}">
+                        </div>
+
+                        <!-- Location filter -->
+                        <div class="mb-3">
+                           <h6>Location</h6>
+                           {% for loc in locations %}
+                           <div class="form-check">
+                              <input class="form-check-input" type="checkbox" name="location" value="{{ loc }}" id="loc_{{ forloop.counter }}"
+                                 {% if loc in selected_locations %}  checked{% endif %}>
+                              <label class="form-check-label" for="loc_{{ forloop.counter }}">{{ loc }}</label>
+                           </div>
+                           {% empty %}
+                              <p class="text-muted">No location.</p>
+                           {% endfor %}
+                        </div>
+
+                        <!-- Type filter -->
+                        <div class="mb-3">
+                           <h6>Type</h6>
+                           {% for type in types %}
+                           <div class="form-check">
+                              <input class="form-check-input" type="checkbox" name="type" value="{{ type }}" id="type_{{ forloop.counter }}"
+                                 {% if type in selected_types %}checked{% endif %}>
+                              <label class="form-check-label" for="type_{{ forloop.counter }}">{{ type|capfirst }}</label>
+                           </div>
+                           {% endfor %}
+                        </div>
+
+                        <!-- Price range -->
+                        <div class="mb-3">
+                           <h6>Price($)</h6>
+                           <div class="d-flex gap-2">
+                              <input type="number" name="price_min" value="{{ request.GET.price_min }}" class="form-control" placeholder="Min">
+                              <input type="number" name="price_max" value="{{ request.GET.price_max }}" class="form-control" placeholder="Max">
+                           </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mt-2">Apply</button>
+                        <a href="{% url 'event_list' %}" class="btn btn-outline-secondary w-100 mt-2">Reset</a>
+                     </form>
+                  </div>
+               </div>
+
+               <!-- RIGHT SIDE CONTENT -->
+               <div class="col-lg-9" >
+<h2 style="text-align: center;">All events</h2> <br> <br>
+                  <div class="mb-3">
+  <form method="get" action="">
+    <div class="input-group">
+      <input 
+        type="text" 
+        name="search" 
+        class="form-control" 
+        placeholder="Search an event..." 
+        value="{{ request.GET.search }}">
+      <button class="btn btn-primary" type="submit">Search</button>
+    </div>
+  </form>
+</div>
+
+
+              <div class="container mt-4">
+
+  <!-- Bouton principal -->
+  <div id="createButtonContainer" class="text-center">
+    <button id="showFormBtn" class="btn btn-primary">
+      Create Event
+    </button>
+      <a href="?my_events=1" class="btn btn-secondary" id="myEventsBtn">My Posted Events</a>
+<a href="{% url 'event_list' %}?all_events_others=1" class="btn btn-outline-secondary" id="allEventsBtn">
+  All Events
+</a>  </div>
+
+  <!-- Formulaire caché -->
+  <div id="formContainer" class="card p-4 shadow-sm mt-3" style="display:none; animation: fadeIn 0.3s;">
+    <form id="eventForm" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Titre -->
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input type="text" name="title" id="title" class="form-control">
+        <div class="invalid-feedback">Title is required.</div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <div class="input-group">
+          <textarea name="description" id="description" class="form-control" rows="3"></textarea>
+          <button type="button" class="btn btn-secondary" onclick="generateDescription()">Generate</button>
+        </div>
+        <div class="invalid-feedback">Description is required.</div>
+      </div>
+
+      <!-- Date -->
+      <div class="mb-3">
+        <label for="date" class="form-label">Date</label>
+        <input type="datetime-local" name="date" id="date" class="form-control">
+        <div class="invalid-feedback">Date is required.</div>
+      </div>
+
+      <!-- Lieu -->
+      <div class="mb-3">
+        <label for="location" class="form-label">Location</label>
+        <input type="text" name="location" id="location" class="form-control">
+        <div class="invalid-feedback">Location is required.</div>
+      </div>
+
+      <!-- Type -->
+      <div class="mb-3"> 
+        <label for="type" class="form-label">Type</label> <br>
+        <select name="type" id="type" class="form-control">
+          <option value="">-- Select --</option>
+          <option value="présentiel">On-Site</option>
+          <option value="en ligne">Online</option>
+        </select>
+        <div class="invalid-feedback">Type is required.</div>
+      </div>
+
+      <!-- Google Meet -->
+      <div class="mb-3" id="meet-container"> <br>
+        <label for="meet_link" class="form-label"> Google Meet Link</label> <br>
+        <div class="input-group">
+          <input type="text" name="meet_link" id="meet_link" class="form-control" placeholder="https://meet.google.com/...">
+          <button type="button" class="btn btn-secondary" onclick="generateMeetLink()">Generate Meet</button>
+        </div>
+      </div>
+
+      <!-- Prix et Remise -->
+      <div class="mb-3">
+        <label for="price" class="form-label">Price ($)</label> 
+        <input type="number" name="price" id="price" step="0.01" class="form-control">
+      </div>
+
+      <div class="mb-3">
+        <label for="discount" class="form-label">Discount (%)</label>
+        <input type="number" name="discount" id="discount" step="0.01" class="form-control">
+      </div>
+
+      <!-- Participants -->
+      <div class="mb-3">
+        <label for="participants" class="form-label">Participants</label>
+        <input type="number" name="participants" id="participants" min="1" class="form-control">
+        <div class="invalid-feedback">Please add participants number.</div>
+      </div>
+
+      <!-- Image -->
+      <div class="mb-3">
+        <label for="image" class="form-label">Image</label>
+        <div class="input-group">
+          <input type="file" name="image" id="image" class="form-control">
+          <button type="button" class="btn btn-secondary" onclick="generateImage()">Generate image</button>
+        </div>
+        <img id="event-image" src="" alt="Aperçu" class="img-fluid mt-3" style="display:none; border-radius:10px;">
+      </div>
+
+      <input type="hidden" name="generated_image_url" id="generated_image_url">
+
+      <!-- Actions -->
+      <div class="d-flex justify-content-between">
+        <button type="button" class="btn btn-secondary" id="cancelFormBtn">Cancel</button>
+        <button type="submit" class="btn btn-success">Save</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<!-- ✅ CSS Animation -->
+<style>
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+</style>
+
+<!-- ✅ Script de gestion -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const formContainer = document.getElementById('formContainer');
+  const createBtnContainer = document.getElementById('createButtonContainer');
+  const showFormBtn = document.getElementById('showFormBtn');
+  const cancelFormBtn = document.getElementById('cancelFormBtn');
+  const form = document.getElementById('eventForm');
+
+  // ➕ Afficher le formulaire
+  showFormBtn.addEventListener('click', () => {
+    createBtnContainer.style.display = 'none';
+    formContainer.style.display = 'block';
+  });
+
+  // ❌ Annuler (fermer le formulaire)
+  cancelFormBtn.addEventListener('click', () => {
+    form.reset();
+    formContainer.style.display = 'none';
+    createBtnContainer.style.display = 'block';
+  });
+
+  // ✅ Validation avant envoi
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let isValid = true;
+
+    form.querySelectorAll('.form-control').forEach(input => input.classList.remove('is-invalid'));
+
+    const required = ['title','description','date','location','type','participants'];
+    required.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) {
+        el.classList.add('is-invalid');
+        isValid = false;
+      }
+    });
+
+    if (isValid) {
+      // Simule sauvegarde (ou fais un submit réel)
+      form.submit();
+
+      // Après enregistrement → masquer formulaire
+      formContainer.style.display = 'none';
+      createBtnContainer.style.display = 'block';
+    }
+  });
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const formContainer = document.getElementById('formContainer');
+  const buttonContainer = document.getElementById('buttonContainer');
+  const showFormBtn = document.getElementById('showFormBtn');
+  const cancelFormBtn = document.getElementById('cancelFormBtn');
+  const myEventsBtn = document.getElementById('myEventsBtn');
+  const eventsList = document.getElementById('eventsList');
+  const eventCards = eventsList.querySelectorAll('.card');
+
+  //  Afficher le formulaire
+  showFormBtn.addEventListener('click', () => {
+    buttonContainer.style.display = 'none';
+    formContainer.style.display = 'block';
+  });
+
+  //  Annuler formulaire
+  cancelFormBtn.addEventListener('click', () => {
+    document.getElementById('eventForm').reset();
+    formContainer.style.display = 'none';
+    buttonContainer.style.display = 'block';
+  });
+
+  // Filtrer mes events
+  myEventsBtn.addEventListener('click', () => {
+    const myUserId = '{{ request.user.id }}'; // Django passe l'id utilisateur
+    eventCards.forEach(card => {
+      card.style.display = card.dataset.owner === myUserId ? 'block' : 'none';
+    });
+    myEventsBtn.textContent = myEventsBtn.textContent === 'My Posted Events' ? 'All Events' : 'My Posted Events';
+  });
+});
+</script>
+
+
+
+                  <!-- MESSAGES -->
+                  {% if messages %}
+                     {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                           {{ message }}
+                           <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                     {% endfor %}
+                  {% endif %}
+
+                  <!-- EVENTS LIST -->
+                  <div id="new-events-container" class="row mt-4">
+                     {% if events %}
+                        {% for event in events %}
+                           <div class="col-md-6 col-lg-4 mb-3">
+                              <div class="card shadow-sm h-100">
+                                 {% if event.image %}
+<a href="/event-details.html?id={{ event.id }}">
+    {% if event.image %}
+        <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}" style="height:200px; object-fit:cover;">
+    {% endif %}
+</a>
+                                 {% endif %}
+                                 <div class="card-body d-flex flex-column">
+<h5 class="card-title">
+    <a href="/event-details.html?id={{ event.id }}" class="text-decoration-none text-dark">
+        {{ event.title }}
+    </a>
+</h5>                                    <p class="card-text flex-grow-1">{{ event.description|truncatewords:20 }}</p>
+                                    <p><i class="fa-solid fa-location-dot"></i> {{ event.location }}</p>
+                                 <p class="fw-bold text-primary">
+    {% if event.price == 0 %}
+        Free
+    {% else %}
+        {{ event.price }} $
+    {% endif %}
+ 
+</p>
+
+
+<a href="/event-details.html?id={{ event.id }}" class="btn btn-primary">Details</a>                                 </div>
+                              </div>
+                           </div>
+                        {% endfor %}
+                     {% else %}
+                        <p class="text-center text-muted">No events found.</p>
+                     {% endif %}
+                  </div>
+               </div>
+                  <!-- Pagination Bootstrap -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center mt-4">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+            </div>
+         </div>
+      </div>
+  
+   </main>
+
+   <!-- Footer remains the same -->
+<!-- footer area start -->
+   <footer>
+      <div class="footer__area blue-bg">
+         <div class="container">
+            <div class="footer__top ">
+               <div class="row">
+                  <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6">
+                     <div class="footer__widget mb-50 footer-col-1">
+                        <div class="footer__widget-logo mb-30">
+                          <a href="index.html"><img src="assets/img/logo/image.png" alt=""></a>
+                        </div>
+                        <div class="footer__widget-content">
+                           <p>Aut cum mollitia reprehenderit.
+                              Eos cumque dicta adipisci amet
+                              architecto culpa.</p>
+                           <div class="footer__social">
+                              <span><a href="#"><i class="fab fa-facebook-f"></i></a></span>
+                              <span><a href="#" class="yt"><i class="fab fa-youtube"></i></a></span>
+                              <span><a href="#" class="tw"><i class="fab fa-twitter"></i></a></span>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-xxl-2 col-xl-2 col-lg-3 col-6">
+                     <div class="footer__widget mb-50 footer-col-2">
+                        <h3 class="footer__widget-title">Information</h3>
+                        <div class="footer__widget-content">
+                           <ul>
+                              <li><a href="#">About Us</a></li>
+                              <li><a href="#">Careers</a></li>
+                              <li><a href="#">Customer</a></li>
+                              <li><a href="#">Privacy</a></li>
+                              <li><a href="#">Service</a></li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-xxl-3 col-xl-3 col-lg-3 col-6">
+                     <div class="footer__widget mb-50 footer-col-3">
+                        <h3 class="footer__widget-title">Courses</h3>
+                        <div class="footer__widget-content">
+                           <ul>
+                              <li><a href="#">Masters Degree</a></li>
+                              <li><a href="#">Post GraduateU</a></li>
+                              <li><a href="#">Ndergraduate</a></li>
+                              <li><a href="#">Engineering</a></li>
+                              <li><a href="#">Ph.D Degree</a></li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div>
+
+                  <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6">
+                     <div class="footer__widget mb-50 footer-col-4">
+                        <h3 class="footer__widget-title">Sign Up for Our Newsletter</h3>
+                        <div class="footer__widget-content">
+                           <div class="footer__subscribe">
+                              <p>Receive weekly newsletter with educational,
+                                 popular books and much more!</p>
+                              <form action="#">
+                                 <div class="footer__subscribe-box">
+                                    <div class="footer__subscribe-input">
+                                       <input type="email" placeholder="Email address">
+                                    </div>
+                                    <button class="footer-sub-btn" type="submit">Subscribe</button>
+                                 </div>
+                              </form>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="footer__bottom">
+               <div class="row">
+                  <div class="col-12">
+                     <div class="footer__copyright text-center">
+                        <p> © 2022 STUDYSPARK, All Rights Reserved. Design By <a href="https://themeforest.net/user/theme_pure/portfolio" target="_blank">Theme Pure</a></p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </footer>
+   <!-- JS scripts -->
+   <script src="{% static 'js/vendor/jquery.js' %}"></script>
+   <script src="{% static 'js/vendor/waypoints.js' %}"></script>
+   <script src="{% static 'js/bootstrap-bundle.js' %}"></script>
+   <script src="{% static 'js/meanmenu.js' %}"></script>
+   <script src="{% static 'js/slick.js' %}"></script>
+   <script src="{% static 'js/magnific-popup.js' %}"></script>
+   <script src="{% static 'js/parallax.js' %}"></script>
+   <script src="{% static 'js/nice-select.js' %}"></script>
+   <script src="{% static 'js/counterup.js' %}"></script>
+   <script src="{% static 'js/wow.js' %}"></script>
+   <script src="{% static 'js/isotope-pkgd.js' %}"></script>
+   <script src="{% static 'js/imagesloaded-pkgd.js' %}"></script>
+   <script src="{% static 'js/ajax-form.js' %}"></script>
+   <script src="{% static 'js/countdown.js' %}"></script>
+   <script src="{% static 'js/main.js' %}"></script>
+<script>
+function generateDescription() {
+    const title = document.getElementById("title").value.trim();
+    if (!title) {
+        alert("Veuillez entrer un titre !");
+        return;
+    }
+
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    fetch("{% url 'generate_description' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": csrftoken
+        },
+        body: new URLSearchParams({ title })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.description) {
+            document.getElementById("description").value = data.description;
+        } else {
+            alert("Erreur : " + (data.error || "Impossible de générer la description"));
+        }
+    })
+    .catch(err => {
+        console.error("Erreur :", err);
+        alert("Une erreur s'est produite lors de la génération.");
+    });
+}
+</script>
+
+<script>
+window.addEventListener("DOMContentLoaded", function() {
+    const showFormBtn = document.getElementById("show-form-btn");
+    const formContainer = document.getElementById("create-form");
+
+    if (!showFormBtn || !formContainer) {
+        console.error("❌ Impossible de trouver le bouton ou le formulaire !");
+        return;
+    }
+
+    showFormBtn.addEventListener("click", function() {
+        // Toggle display
+        if (formContainer.style.display === "none" || formContainer.style.display === "") {
+            formContainer.style.display = "block";
+        } else {
+            formContainer.style.display = "none";
+        }
+    });
+});
+</script>
+<script>
+function generateMeetLink() {
+    const title = document.getElementById("title").value.trim();
+
+    if (!title) {
+        alert("Veuillez entrer un titre avant de générer le lien Meet !");
+        return;
+    }
+
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    fetch("{% url 'generate_meet_link' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrftoken
+        },
+        body: JSON.stringify({ title: title })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.meet_link) {
+            document.getElementById("meet_link").value = data.meet_link;
+            alert("Lien Meet généré !");
+        } else {
+            alert("Erreur lors de la génération du lien Meet : " + (data.error || "Erreur inconnue"));
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Une erreur réseau est survenue lors de la génération du lien Meet.");
+    });
+}
+</script>
+<script>
+function generateImage() {
+    const title = document.getElementById("title").value.trim();
+    if (!title) {
+        alert("Veuillez entrer un titre !");
+        return;
+    }
+
+    const img = document.getElementById("event-image");
+    if (!img) {
+        console.error("❌ Impossible de trouver l'élément #event-image");
+        return;
+    }
+
+    fetch("/events/generate_event_image/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: new URLSearchParams({ title })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.image_url) {
+            img.src = data.image_url;
+            img.style.display = "block";  // Affiche l'image
+            document.getElementById("generated_image_url").value = data.image_url;
+        } else {
+            alert("Erreur lors de la génération de l'image : " + (data.error || ""));
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Erreur réseau : " + err);
+    });
+}
+
+
+</script>
+
+
+</body>
+</html>

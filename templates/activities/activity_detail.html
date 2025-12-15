@@ -1,0 +1,1240 @@
+<!-- activities/templates/activities/activity_detail.html -->
+{% load static %}
+<!DOCTYPE html>
+<html class="no-js" lang="zxx">
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <title>{{ activity.title }} - StudySpark</title>
+   <meta name="description" content="">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+   <!-- Favicon -->
+   <link rel="shortcut icon" type="image/x-icon" href="assets/img/logo/image.png">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+   <link rel="stylesheet" href="{% static 'css/meanmenu.css' %}">
+   <link rel="stylesheet" href="{% static 'css/animate.css' %}">
+   <link rel="stylesheet" href="{% static 'css/slick.css' %}">
+   <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+   <link rel="stylesheet" href="{% static 'css/nice-select.css' %}">
+   <link rel="stylesheet" href="{% static 'css/font-awesome-pro.css' %}">
+   <link rel="stylesheet" href="{% static 'css/elegent-icons.css' %}">
+   <link rel="stylesheet" href="{% static 'css/spacing.css' %}">
+   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+   
+   <style>
+      .participant-progress {
+         height: 8px;
+         border-radius: 4px;
+      }
+      .places-badge {
+         font-size: 0.8rem;
+         padding: 0.4rem 0.8rem;
+      }
+      .activity-status-badge {
+         font-size: 0.9rem;
+         padding: 0.5rem 1rem;
+      }
+      .info-card {
+         border-left: 4px solid #007bff;
+         background-color: #f8f9fa;
+      }
+      .participant-card {
+         transition: transform 0.2s ease-in-out;
+      }
+      .participant-card:hover {
+         transform: translateY(-2px);
+         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      }
+      .ai-generated-badge {
+         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+         color: white;
+      }
+      .quiz-question {
+         background-color: #f8f9fa;
+         border-left: 4px solid #007bff;
+         transition: all 0.3s ease;
+      }
+      .quiz-question:hover {
+         background-color: #e9ecef;
+      }
+      .question-text {
+         font-weight: 500;
+         margin-bottom: 1rem;
+         color: #333;
+      }
+      .question-title {
+         color: #007bff;
+         border-bottom: 2px solid #007bff;
+         padding-bottom: 0.5rem;
+         margin-bottom: 1rem;
+      }
+      .options {
+         margin-left: 1rem;
+      }
+      .form-check {
+         margin-bottom: 0.5rem;
+         padding: 0.5rem;
+         border-radius: 5px;
+         transition: background-color 0.2s;
+      }
+      .form-check:hover {
+         background-color: #f8f9fa;
+      }
+      .form-check-input {
+         margin-right: 0.5rem;
+      }
+      .form-check-label {
+         cursor: pointer;
+      }
+      .quiz-result-card {
+         border-left: 4px solid #28a745;
+      }
+      .quiz-failed {
+         border-left-color: #dc3545;
+      }
+      .quiz-progress {
+         height: 10px;
+         border-radius: 5px;
+      }
+   </style>
+</head>
+<body>
+   <header>
+      <div class="tp-header__area tp-header__transparent">
+         <div class="tp-header__main" id="header-sticky">
+            <div class="container">
+               <div class="row align-items-center">
+                  <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-6">
+                     <div class="logo has-border">
+                        <a href="index.html">
+                           <img src="{% static 'img/logo/image.png' %}" alt="logo" style="width:190px; height:85px;">
+                        </a>
+                     </div>
+                  </div>
+                  <div class="col-xxl-6 col-xl-6 col-lg-7 d-none d-lg-block">
+                     <div class="main-menu">
+                        <nav id="mobile-menu">
+                           <ul>
+                              <li><a href="index.html">Home</a></li>
+                              <li><a href="about-us.html">About</a></li>
+                              <li class="has-dropdown">
+                                 <a href="course.html">Courses</a>
+                                 <ul class="submenu">
+                                    <li><a href="course-list.html">Courses List</a></li>
+                                    <li><a href="course.html">Courses Grid</a></li>
+                                    <li><a href="course-details.html">Course Details</a></li>
+                                    <li><a href="cart.html">Cart</a></li>
+                                    <li><a href="checkout.html">Checkout</a></li>
+                                 </ul>
+                              </li>
+                              <li class="has-dropdown">
+                                 <a href="#">Pages</a>
+                                 <ul class="submenu">
+                                    <li><a href="event.html">Events</a></li>
+                                    <li><a href="event-details.html">Event Details</a></li>
+                                    <li><a href="instructor.html">Instructor V1</a></li>
+                                    <li><a href="instructor-2.html">Instructor V2</a></li>
+                                    <li><a href="instructor-details.html">Instructor Details</a></li>
+                                    <li><a href="wishlist.html">Wishlist</a></li>
+                                    {% if request.user.is_authenticated %}
+                                    <li><a href="/profile/">View profil</a></li>
+                                    <li><a href="/auth/logout/">Logout</a></li>
+                                    {% else %}
+                                    <li><a href="/signin/">Sign In</a></li>
+                                    <li><a href="/signup/">Sign Up</a></li>
+                                    {% endif %}
+                                    <li><a href="faq.html">Faq</a></li>
+                                    <li><a href="404.html">404</a></li>
+                                 </ul>
+                              </li>
+                              <li><a href="event.html">Events</a></li>
+                              <li><a href="{% url 'activities:list' %}">Activities</a></li>
+                           </ul>
+                        </nav>
+                     </div>
+                  </div>
+                  <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6 col-6">
+                     <div class="tp-header__main-right d-flex justify-content-end align-items-center pl-30">
+                        <div class="header-acttion-btns d-flex align-items-center d-none d-md-flex">
+                           {% if user.is_authenticated %}
+                           <li class="has-dropdown">
+                              <a href="blog.html">
+                                 <i class="fa fa-user" style="color: aliceblue; width: 100px;"></i>
+                              </a>
+                           </li>
+                           <a href="{% url 'logout' %}" class="tp-btn br-0">
+                              <span>Logout</span>
+                              <div class="transition"></div>
+                           </a>
+                           {% else %}
+                           <a href="tel:+(443)003030266" class="tp-phone-btn d-none d-xl-block">
+                              <i class="fa-thin fa-phone"></i>+(443)00 303 0266 <span></span>
+                           </a>
+                           <a href="{% url 'signin' %}" class="tp-btn br-0">
+                              <span>Sign In <i class="fa-regular fa-arrow-right"></i> </span>
+                              <div class="transition"></div>
+                           </a>
+                           {% endif %}
+                        </div>
+                        <div class="tp-header__hamburger ml-50 d-lg-none">
+                           <button class="hamburger-btn offcanvas-open-btn">
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                           </button>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </header>
+
+   <main>
+      <!-- Breadcrumb area -->
+      <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay"
+           data-background="{% static 'img/breadcrumb/event.jpg' %}">
+         <div class="container">
+            <div class="row">
+               <div class="col-xxl-12">
+                  <div class="breadcrumb__content p-relative z-index-1">
+                     <h3 class="breadcrumb__title">{{ activity.title }}</h3>
+                     <div class="breadcrumb__list">
+                        <span><a href="{% url 'home' %}">Home</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span><a href="{% url 'activities:list' %}">Activités</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span>Détails</span>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <!-- Activity detail section -->
+      <div class="tp-event-3__section pt-120 pb-120 p-relative fix" style="background-color:rgb(255, 255, 255);">
+         <div class="container">
+            <!-- En-tête avec boutons d'action -->
+            <div class="d-flex justify-content-between align-items-start mb-4">
+               <div>
+                  <h1 class="mb-2">{{ activity.title }}</h1>
+                  <div class="d-flex align-items-center flex-wrap gap-2">
+                     <span class="activity-status-badge badge {% if activity.is_ongoing %}bg-success{% elif activity.is_upcoming %}bg-primary{% else %}bg-secondary{% endif %}">
+                        {% if activity.is_ongoing %}
+                           En cours
+                        {% elif activity.is_upcoming %}
+                           À venir
+                        {% else %}
+                           Terminée
+                        {% endif %}
+                     </span>
+                     {% if is_quiz %}
+                     <span class="badge bg-warning text-dark">
+                        <i class="fas fa-question-circle me-1"></i>Quiz
+                     </span>
+                     {% endif %}
+                     {% if generated_content %}
+                     <span class="ai-generated-badge badge">
+                        <i class="fa-solid fa-robot me-1"></i> Généré par IA
+                     </span>
+                     {% endif %}
+                     <span class="places-badge badge bg-primary">
+                        {% if activity.max_participants == 0 %}
+                           Places illimitées
+                        {% else %}
+                           {{ participant_count }} / {{ activity.max_participants }} places
+                        {% endif %}
+                     </span>
+                  </div>
+               </div>
+               <div class="d-flex gap-2">
+                  {% if user_can_edit %}
+                  <a href="{% url 'activities:update' activity.pk %}" class="btn btn-primary">
+                     <i class="fa-solid fa-edit me-1"></i>Modifier
+                  </a>
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteActivityModal">
+                     <i class="fa-solid fa-trash me-1"></i>Supprimer
+                  </button>
+                  {% endif %}
+                  {% if user_is_student %}
+                     {% if user_is_enrolled %}
+                     {% if not is_quiz and work_materials and work_materials.0 %}
+                     <a href="{% url 'activities:download_work_material' activity.pk work_materials.0.id %}" class="btn btn-outline-primary">
+                        <i class="fas fa-download me-1"></i>Télécharger le matériel
+                     </a>
+                     {% endif %}
+                     <a href="{% url 'activities:unenroll' activity.pk %}" class="btn btn-warning">
+                        <i class="fa-solid fa-sign-out-alt me-1"></i>Se désinscrire
+                     </a>
+                     {% elif activity.has_available_spots and not activity.is_past %}
+                     <a href="{% url 'activities:enroll' activity.pk %}" class="btn btn-success">
+                        <i class="fa-solid fa-sign-in-alt me-1"></i>S'inscrire
+                     </a>
+                     {% endif %}
+                  {% endif %}
+               </div>
+            </div>
+
+            <!-- Infos générales -->
+            <div class="row mb-4">
+               <div class="col-md-6">
+                  <div class="info-card p-3 mb-3">
+                     <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                     <strong>Début :</strong> {{ activity.start_date|date:"d/m/Y à H:i" }}<br>
+                     <strong>Fin :</strong> {{ activity.end_date|date:"d/m/Y à H:i" }}<br>
+                     <strong>Durée :</strong> {{ activity.duration_days }} jour{{ activity.duration_days|pluralize }}
+                  </div>
+               </div>
+               <div class="col-md-6">
+                  <div class="info-card p-3 mb-3">
+                     <i class="fas fa-user me-2 text-primary"></i>
+                     <strong>Créée par :</strong> {{ activity.created_by.get_full_name }}<br>
+                     <strong>Date de création :</strong> {{ activity.created_at|date:"d/m/Y" }}<br>
+                     <strong>Participants :</strong> {{ participant_count }}
+                     {% if activity.max_participants > 0 %}
+                        <div class="progress participant-progress mt-2">
+                           <div class="progress-bar bg-success" style="width: {{ participant_count|floatformat:0|add:0 }}%;"></div>
+                        </div>
+                     {% endif %}
+                  </div>
+               </div>
+            </div>
+
+            {% if user_is_student or user_is_teacher %}
+            <!-- Contenu de l'activité -->
+            {% if display_content %}
+            <div class="card mb-4">
+               <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                  <h4 class="mb-0">Contenu de l'activité</h4>
+                  {% if user_is_student %}
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                     <button id="tts-play" type="button" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-play me-1"></i>Lecture
+                     </button>
+                     <button id="tts-pause" type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                        <i class="fa-solid fa-pause me-1"></i>Pause
+                     </button>
+                     <button id="tts-stop" type="button" class="btn btn-sm btn-outline-danger" disabled>
+                        <i class="fa-solid fa-stop me-1"></i>Arrêt
+                     </button>
+                     <small id="tts-status" class="text-muted ms-2"></small>
+                     <span class="vr d-none d-md-inline mx-2"></span>
+                     <i class="fa-solid fa-language ms-1 text-muted"></i>
+                     <select id="translate-lang" class="form-select form-select-sm" style="min-width: 140px;">
+                        <option value="en">Anglais</option>
+                        <option value="es">Espagnol</option>
+                        <option value="de">Allemand</option>
+                        <option value="ar">Arabe</option>
+                        <option value="it">Italien</option>
+                        <option value="pt">Portugais</option>
+                        <option value="zh">Chinois</option>
+                        <option value="ja">Japonais</option>
+                        <option value="ru">Russe</option>
+                        <option value="tr">Turc</option>
+                        <option value="nl">Néerlandais</option>
+                     </select>
+                     <button id="translate-btn" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Traduire
+                     </button>
+                  </div>
+                  {% endif %}
+               </div>
+               <div class="card-body">
+                  <div id="activity-content-text" class="event-details-text mb-20">
+                     {{ display_content|linebreaksbr }}
+                  </div>
+                  {% if user_is_student %}
+                  <div class="border-top pt-3 mt-3">
+                     <div class="d-flex align-items-center gap-2">
+                        <small id="translate-status" class="text-muted"></small>
+                        <div class="ms-auto d-flex gap-2">
+                           <button id="tts-trans-play" type="button" class="btn btn-sm btn-outline-primary">
+                              <i class="fa-solid fa-play me-1"></i>Lecture (traduction)
+                           </button>
+                           <button id="tts-trans-pause" type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                              <i class="fa-solid fa-pause me-1"></i>Pause
+                           </button>
+                           <button id="tts-trans-stop" type="button" class="btn btn-sm btn-outline-danger" disabled>
+                              <i class="fa-solid fa-stop me-1"></i>Arrêt
+                           </button>
+                        </div>
+                     </div>
+                     <div id="translated-content" class="border rounded p-3 bg-white mt-2" style="display:none;"></div>
+                     <small id="translate-tts-status" class="text-muted"></small>
+                  </div>
+                  {% endif %}
+
+                  {% if user_is_student and is_quiz and user_is_enrolled and not user_enrollment.quiz_submitted_at %}
+                  <div class="border-top pt-4 mt-4">
+                     <h5 class="mb-3"><i class="fas fa-pencil-alt me-2"></i>Quiz</h5>
+                     <form method="post" id="quiz-form-inside">
+                        {% csrf_token %}
+                        {{ quiz_form|safe }}
+                        <div class="mt-3 d-flex justify-content-end">
+                           <button type="submit" class="btn btn-success">
+                              <i class="fas fa-paper-plane me-1"></i> Rendre le quiz
+                           </button>
+                        </div>
+                     </form>
+                  </div>
+                  {% endif %}
+               </div>
+            </div>
+            {% endif %}
+
+            {% endif %}
+
+            {% if feedbacks %}
+            <div class="card mb-4">
+               <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                  <h4 class="mb-0">Avis des étudiants</h4>
+               </div>
+               <div class="card-body">
+                  <ul class="list-group">
+                     {% for fb in feedbacks %}
+                     <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                           <div>
+                              <strong>{{ fb.user.get_full_name }}</strong>
+                              <span class="badge bg-primary ms-2">{{ fb.rating }}/5</span>
+                              <div class="text-muted small">{{ fb.created_at|date:"d/m/Y à H:i" }}</div>
+                              {% if fb.comment %}
+                              <div class="mt-2">{{ fb.comment|linebreaksbr }}</div>
+                              {% endif %}
+                           </div>
+                        </div>
+                     </li>
+                     {% endfor %}
+                  </ul>
+               </div>
+            </div>
+            {% endif %}
+
+            {% if user_is_student and user_is_enrolled %}
+            <div class="card mb-4">
+               <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                  <h4 class="mb-0">Donner votre avis</h4>
+               </div>
+               <div class="card-body">
+                  <form method="post" action="{% url 'activities:submit_feedback' activity.pk %}">
+                     {% csrf_token %}
+                     {{ feedback_form.as_p }}
+                     <button type="submit" class="btn btn-primary">{% if user_feedback %}Mettre à jour{% else %}Envoyer{% endif %}</button>
+                  </form>
+               </div>
+            </div>
+            {% endif %}
+
+            <!-- Matériel de travail à télécharger (étudiant, non-quiz) -->
+            {% if user_is_student and user_is_enrolled and not is_quiz and work_materials %}
+            <div class="card mb-4">
+               <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                  <h4 class="mb-0">Matériel de travail</h4>
+               </div>
+               <div class="card-body">
+                  {% if work_materials.exists %}
+                  <ul class="list-group">
+                     {% for material in work_materials %}
+                     <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                           <strong>{{ material.title }}</strong>
+                           {% if material.description %}
+                           <div class="text-muted small">{{ material.description }}</div>
+                           {% endif %}
+                        </div>
+                        <a href="{% url 'activities:download_work_material' activity.pk material.id %}" class="btn btn-outline-primary btn-sm">
+                           <i class="fas fa-download me-1"></i>Télécharger
+                        </a>
+                     </li>
+                     {% endfor %}
+                  </ul>
+                  {% else %}
+                  <p class="text-muted mb-0">Aucun matériel disponible pour le moment.</p>
+                  {% endif %}
+               </div>
+            </div>
+            {% endif %}
+
+            
+
+            <!-- Résultats de quiz (étudiant) -->
+            {% if user_is_student and is_quiz and quiz_results.exists %}
+            <div class="card mb-4">
+               <div class="card-header bg-light">
+                  <h4 class="mb-0">Vos Résultats de Quiz</h4>
+               </div>
+               <div class="card-body">
+                  <div class="row">
+                     {% for result in quiz_results %}
+                     <div class="col-md-6 mb-3">
+                        <div class="quiz-result-card card {% if not result.is_passed %}quiz-failed{% endif %}">
+                           <div class="card-body">
+                              <h5 class="card-title">
+                                 Score: {{ result.score }}/{{ result.max_score }} ({{ result.percentage|floatformat:1 }}%)
+                              </h5>
+                              <p class="card-text">
+                                 <small class="text-muted">Soumis le {{ result.submitted_at|date:"d/m/Y à H:i" }}</small>
+                              </p>
+                              <span class="badge {% if result.is_passed %}bg-success{% else %}bg-danger{% endif %}">
+                                 {{ result.passed_display }}
+                              </span>
+                              <div class="progress quiz-progress mt-2">
+                                 <div class="progress-bar {% if result.is_passed %}bg-success{% else %}bg-danger{% endif %}" 
+                                      style="width: {{ result.percentage }}%"></div>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                     {% endfor %}
+                  </div>
+               </div>
+            </div>
+            {% endif %}
+
+            <!-- Correction détaillée du dernier quiz rendu -->
+            {% if user_is_student and is_quiz and quiz_results.exists %}
+            {% with last=quiz_results.0 %}
+            <div class="card mb-4">
+               <div class="card-header bg-warning">
+                  <h4 class="mb-0"><i class="fas fa-check-double me-2"></i> Correction du quiz</h4>
+               </div>
+               <div class="card-body">
+                  {% for q in last.question_details %}
+                  {% with idx=forloop.counter0 %}
+                  {% with user_ans=last.user_answers.idx correct_ans=q.correct_answer %}
+                  <div class="mb-3 p-3 border rounded {% if user_ans and user_ans|stringformat:'s'|upper == correct_ans|stringformat:'s'|upper %}bg-light{% else %}bg-light border-danger{% endif %}">
+                     <div class="fw-bold">Q{{ forloop.counter }}. {{ q.text }}</div>
+                     <div class="mt-1">
+                        <span class="me-2">Votre réponse :</span>
+                        {% if user_ans %}
+                        <span class="badge {% if user_ans|stringformat:'s'|upper == correct_ans|stringformat:'s'|upper %}bg-success{% else %}bg-danger{% endif %}">{{ user_ans }}</span>
+                        {% else %}
+                        <span class="text-muted">Non répondu</span>
+                        {% endif %}
+                     </div>
+                     {% if not user_ans or user_ans|stringformat:'s'|upper != correct_ans|stringformat:'s'|upper %}
+                     <div class="mt-1">
+                        <span class="me-2">Bonne réponse :</span>
+                        <span class="badge bg-success">{{ correct_ans }}</span>
+                     </div>
+                     {% endif %}
+                  </div>
+                  {% endwith %}
+                  {% endwith %}
+                  {% endfor %}
+               </div>
+            </div>
+            {% endwith %}
+            {% endif %}
+
+            <!-- Soumission de travail (étudiant, non-quiz) -->
+            {% if user_is_student and user_is_enrolled and not is_quiz %}
+            <div class="card mb-4">
+               <div class="card-header bg-light">
+                  <h4 class="mb-0">Soumission de Travail</h4>
+               </div>
+               <div class="card-body">
+                  {% if not user_enrollment.work_submitted %}
+                     {% if user_enrollment.can_submit_work %}
+                     <form method="post" action="{% url 'activities:detail' activity.pk %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ work_submission_form.as_p }}
+                        <button type="submit" class="btn btn-primary">
+                           <i class="fas fa-upload me-1"></i>Soumettre mon travail
+                        </button>
+                     </form>
+                     {% else %}
+                     {% if activity.is_upcoming %}
+                     <div class="alert alert-secondary">
+                        <i class="fas fa-clock me-2"></i>Les soumissions ouvriront le {{ activity.start_date|date:"d/m/Y à H:i" }}.
+                     </div>
+                     {% elif activity.is_ongoing %}
+                     <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>La soumission n'est pas disponible pour votre inscription actuellement.
+                     </div>
+                     {% else %}
+                     <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>La période de soumission est terminée.
+                     </div>
+                     {% endif %}
+                     {% endif %}
+                  {% else %}
+                  <div class="alert alert-success">
+                     <i class="fas fa-check-circle me-2"></i>Travail soumis le {{ user_enrollment.work_submitted_at|date:"d/m/Y à H:i" }}
+                  </div>
+                  <div class="mt-3">
+                     <strong>Votre travail :</strong>
+                     <p>{{ user_enrollment.work_submission|linebreaksbr }}</p>
+                  </div>
+                  <!-- Intégration du snippet pour le fichier joint -->
+                  {% if user_enrollment.work_submitted and user_enrollment.work_file %}
+                  <div class="mt-3">
+                     <strong>Fichier joint :</strong>
+                     <a href="{{ user_enrollment.work_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-download"></i> Télécharger ({{ user_enrollment.work_file.name|slice:":20" }}{% if user_enrollment.work_file.name|length > 20 %}...{% endif %})
+                     </a>
+                  </div>
+                  {% endif %}
+                  {% if user_enrollment.work_score is not None %}
+                  <div class="mt-3">
+                     <span class="badge bg-info">Note : {{ user_enrollment.work_score }}/20</span>
+                  </div>
+                  {% endif %}
+                  {% if user_enrollment.work_feedback %}
+                  <div class="mt-4">
+                     <strong>Feedback de l'enseignant :</strong>
+                     <p class="text-muted">{{ user_enrollment.work_feedback|linebreaksbr }}</p>
+                  </div>
+                  {% endif %}
+                  {% endif %}
+               </div>
+            </div>
+            {% endif %}
+
+            <!-- Correction de travail (enseignant) -->
+            {% if user_is_teacher and not is_quiz %}
+            <div class="card mb-4">
+               <div class="card-header bg-light">
+                  <h4 class="mb-0">Soumissions des Étudiants</h4>
+               </div>
+               <div class="card-body">
+                  {% if participants.exists %}
+                  <div class="accordion" id="submissionsAccordion">
+                     {% for enrollment in participants %}
+                     {% if enrollment.work_submitted %}
+                     <div class="accordion-item">
+                        <h2 class="accordion-header" id="heading{{ enrollment.id }}">
+                           <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ enrollment.id }}">
+                              {{ enrollment.user.get_full_name }} - Soumis le {{ enrollment.work_submitted_at|date:"d/m/Y" }}
+                              {% if enrollment.work_feedback or enrollment.work_score is not None %}
+                              <span class="badge bg-success ms-2">Traité</span>
+                              {% else %}
+                              <span class="badge bg-warning ms-2">En attente</span>
+                              {% endif %}
+                              {% if enrollment.ai_detection_score %}
+                              <span class="badge ms-2 {% if enrollment.ai_detection_label == 'ia' %}bg-danger{% elif enrollment.ai_detection_label == 'mixte' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                 IA: {{ enrollment.ai_detection_label }} ({{ enrollment.ai_detection_score }}%)
+                              </span>
+                              {% endif %}
+                           </button>
+                        </h2>
+                        <div id="collapse{{ enrollment.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#submissionsAccordion">
+                           <div class="accordion-body">
+                              <p>{{ enrollment.work_submission|linebreaksbr }}</p>
+                              <!-- Intégration du snippet pour le fichier joint -->
+                              {% if enrollment.work_submitted and enrollment.work_file %}
+                              <div class="mt-3">
+                                 <strong>Fichier joint :</strong>
+                                 <a href="{{ enrollment.work_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i> Télécharger ({{ enrollment.work_file.name|slice:":20" }}{% if enrollment.work_file.name|length > 20 %}...{% endif %})
+                                 </a>
+                              </div>
+                              {% endif %}
+                              {% if enrollment.work_score is not None %}
+                              <div class="mt-2">
+                                 <span class="badge bg-info">Note : {{ enrollment.work_score }}/20</span>
+                              </div>
+                              {% endif %}
+                              {% if enrollment.work_feedback or enrollment.work_score is not None %}
+                              {% if enrollment.work_feedback %}
+                              <div class="mt-3 alert alert-info">
+                                 <strong>Feedback :</strong> {{ enrollment.work_feedback|linebreaksbr }}
+                              </div>
+                              {% endif %}
+                              {% else %}
+                              <div class="d-flex gap-2">
+                                 <a href="{% url 'activities:correct_work' activity.pk enrollment.id %}" class="btn btn-primary">
+                                    Corriger
+                                 </a>
+                                 <a href="{% url 'activities:ai_correct_work' activity.pk enrollment.id %}" class="btn btn-outline-secondary">
+                                    Corriger avec IA
+                                 </a>
+                                 <a href="{% url 'activities:ai_detect_work' activity.pk enrollment.id %}" class="btn btn-outline-danger">
+                                    Détecter IA
+                                 </a>
+                              </div>
+                              {% if enrollment.ai_detection_explanation %}
+                              <div class="mt-3 small text-muted">
+                                 <strong>Détection IA:</strong> {{ enrollment.ai_detection_label|default:'—' }} ({{ enrollment.ai_detection_score|default:'—' }}%)<br>
+                                 {{ enrollment.ai_detection_explanation|linebreaksbr }}
+                                 {% if enrollment.ai_detection_at %}<br><em>Analyse le {{ enrollment.ai_detection_at|date:"d/m/Y à H:i" }}</em>{% endif %}
+                              </div>
+                              {% endif %}
+                              {% endif %}
+                           </div>
+                        </div>
+                     </div>
+                     {% endif %}
+                     {% endfor %}
+                  </div>
+                  {% else %}
+                  <p class="text-muted">Aucune soumission pour le moment.</p>
+                  {% endif %}
+               </div>
+            </div>
+            {% endif %}
+
+            <!-- Liste des participants (enseignants) -->
+            {% if user_is_teacher %}
+            <div class="card">
+               <div class="card-header bg-light">
+                  <h4 class="mb-0">Participants Inscrits</h4>
+               </div>
+               <div class="card-body">
+                  {% if participants.exists %}
+                  <div class="row">
+                     {% for enrollment in participants %}
+                     <div class="col-md-4 mb-3">
+                        <div class="participant-card card h-100">
+                           <div class="card-body d-flex align-items-center">
+                              <div class="me-3">
+                                 <i class="fa-solid fa-user-circle fa-3x text-muted"></i>
+                              </div>
+                              <div>
+                                 <h5 class="card-title mb-1">{{ enrollment.user.get_full_name }}</h5>
+                                 <p class="card-text text-muted mb-1">
+                                    Inscrit le {{ enrollment.enrolled_at|date:"d/m/Y" }}
+                                 </p>
+                                 {% if is_quiz and enrollment.quiz_score is not None %}
+                                 <div class="quiz-score">
+                                    <small class="text-muted">Score: {{ enrollment.quiz_score|floatformat:1 }}%</small>
+                                    <div class="progress quiz-progress mt-1" style="height: 5px;">
+                                       <div class="progress-bar {% if enrollment.quiz_score >= 60 %}bg-success{% else %}bg-danger{% endif %}" 
+                                            style="width: {{ enrollment.quiz_score }}%"></div>
+                                    </div>
+                                 </div>
+                                 {% endif %}
+                                 <span class="badge bg-{{ enrollment.status|lower }}">
+                                    {{ enrollment.get_status_display }}
+                                 </span>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                     {% endfor %}
+                  </div>
+                  {% else %}
+                  <div class="text-center py-3">
+                     <i class="fa-solid fa-users-slash fa-2x text-muted mb-2"></i>
+                     <p class="text-muted">Aucun participant inscrit pour le moment.</p>
+                  </div>
+                  {% endif %}
+               </div>
+            </div>
+            {% endif %}
+         </div>
+      </div>
+   </main>
+
+   {% if user_is_student and display_content %}
+   <script>
+   (function(){
+      var synth = window.speechSynthesis;
+      var playBtn = document.getElementById('tts-play');
+      var pauseBtn = document.getElementById('tts-pause');
+      var stopBtn = document.getElementById('tts-stop');
+      var statusEl = document.getElementById('tts-status');
+      var contentEl = document.getElementById('activity-content-text');
+      // Éléments TTS pour la traduction
+      var transPlayBtn = document.getElementById('tts-trans-play');
+      var transPauseBtn = document.getElementById('tts-trans-pause');
+      var transStopBtn = document.getElementById('tts-trans-stop');
+      var transStatusEl = document.getElementById('translate-tts-status');
+      var transContentEl = document.getElementById('translated-content');
+      var langSelect = document.getElementById('translate-lang');
+      var utter = null;
+      var transUtter = null;
+      var transQueue = [];
+      var transIndex = 0;
+      var transPlaying = false;
+
+      // Gestion des voix
+      var voices = [];
+      function loadVoices(){
+         try {
+            voices = synth ? synth.getVoices() || [] : [];
+         } catch(e) { voices = []; }
+      }
+      function getVoice(lang){
+         if(!voices || !voices.length) return null;
+         var l = (lang || '').toLowerCase();
+         // Correspondance stricte
+         var v = voices.find(function(v){ return (v.lang || '').toLowerCase() === l; });
+         if(v) return v;
+         // Correspondance par préfixe (ex: en -> en-US)
+         var prefix = l.split('-')[0];
+         v = voices.find(function(v){ return (v.lang || '').toLowerCase().startsWith(prefix); });
+         return v || (voices.length ? voices[0] : null);
+      }
+      if(synth){
+         loadVoices();
+         if(typeof synth.onvoiceschanged !== 'undefined'){
+            synth.onvoiceschanged = function(){
+               loadVoices();
+            };
+         }
+      }
+
+      function setState(state){
+         if(statusEl) statusEl.textContent = state || '';
+      }
+      function setTransState(state){
+         if(transStatusEl) transStatusEl.textContent = state || '';
+      }
+      function updateButtons(){
+         var speaking = synth && synth.speaking;
+         var paused = synth && synth.paused;
+         if(playBtn) playBtn.disabled = false;
+         if(pauseBtn) pauseBtn.disabled = !speaking;
+         if(stopBtn) stopBtn.disabled = !speaking && !paused;
+         // Désactiver Lecture (traduction) si pas de contenu traduit visible
+         if(transPlayBtn) transPlayBtn.disabled = !transContentEl || transContentEl.style.display === 'none' || !textFromTranslated();
+         if(transPauseBtn) transPauseBtn.disabled = !speaking;
+         if(transStopBtn) transStopBtn.disabled = !speaking && !paused;
+      }
+      function textFromContent(){
+         if(!contentEl) return '';
+         return (contentEl.innerText || contentEl.textContent || '').replace(/\s+$/,'');
+      }
+      function textFromTranslated(){
+         if(!transContentEl || transContentEl.style.display === 'none') return '';
+         return (transContentEl.innerText || transContentEl.textContent || '').replace(/\s+$/,'');
+      }
+      function mapLang(code){
+         switch((code || '').toLowerCase()){
+            case 'en': return 'en-US';
+            case 'es': return 'es-ES';
+            case 'de': return 'de-DE';
+            case 'ar': return 'ar-SA';
+            case 'fr': return 'fr-FR';
+            case 'it': return 'it-IT';
+            case 'pt': return 'pt-PT';
+            case 'zh': return 'zh-CN';
+            case 'ja': return 'ja-JP';
+            case 'ru': return 'ru-RU';
+            case 'tr': return 'tr-TR';
+            case 'nl': return 'nl-NL';
+            default: return 'en-US';
+         }
+      }
+      function start(){
+         if(!('speechSynthesis' in window)){
+            setState('Lecture non supportée par ce navigateur');
+            return;
+         }
+         if(synth.paused){
+            synth.resume();
+            setState('Lecture');
+            updateButtons();
+            return;
+         }
+         if(synth.speaking){ synth.cancel(); }
+         var text = textFromContent();
+         if(!text){
+            setState('Aucun contenu à lire');
+            return;
+         }
+         utter = new SpeechSynthesisUtterance(text);
+         utter.lang = 'fr-FR';
+         var voice = getVoice(utter.lang) || getVoice('fr') || getVoice('en-US');
+         if(voice) utter.voice = voice;
+         if(voice && voice.lang) utter.lang = voice.lang; // aligner avec la voix disponible
+         utter.rate = 1;
+         utter.pitch = 1;
+         utter.volume = 1;
+         utter.onstart = function(){ setState('Lecture'); updateButtons(); };
+         utter.onpause = function(){ setState('En pause'); updateButtons(); };
+         utter.onresume = function(){ setState('Lecture'); updateButtons(); };
+         utter.onend = function(){ setState(''); updateButtons(); };
+         utter.onerror = function(e){ setState('Erreur de lecture'); console.error(e); updateButtons(); };
+         try { console.log('TTS start (content):', utter.lang, voice && voice.name); } catch(e) {}
+         // Donner un tick au moteur après cancel
+         setTimeout(function(){ synth.speak(utter); }, 0);
+         updateButtons();
+      }
+      function pause(){
+         if(synth && synth.speaking && !synth.paused){
+            synth.pause();
+            setState('En pause');
+            updateButtons();
+         }
+      }
+      function stop(){
+         if(synth && (synth.speaking || synth.paused)){
+            synth.cancel();
+            setState('');
+            updateButtons();
+         }
+      }
+      function chunkText(txt, maxLen){
+         var parts = [];
+         if(!txt) return parts;
+         var segs = txt.split(/(?<=[\.\!\?\n])\s+/);
+         var buf = '';
+         maxLen = maxLen || 300;
+         for(var i=0;i<segs.length;i++){
+            if((buf + ' ' + segs[i]).trim().length > maxLen){
+               if(buf.trim()) parts.push(buf.trim());
+               buf = segs[i];
+            } else {
+               buf = (buf ? (buf + ' ') : '') + segs[i];
+            }
+         }
+         if(buf.trim()) parts.push(buf.trim());
+         return parts.length ? parts : [txt];
+      }
+
+      function startTrans(){
+         if(!('speechSynthesis' in window)){
+            setTransState('Lecture non supportée par ce navigateur');
+            return;
+         }
+         if(synth.paused){
+            synth.resume();
+            setTransState('Lecture');
+            updateButtons();
+            return;
+         }
+         if(synth.speaking){ synth.cancel(); }
+         var text = textFromTranslated();
+         if(!text){
+            setTransState('Aucun contenu traduit à lire');
+            return;
+         }
+         // Préparer la file de lecture par morceaux
+         transQueue = chunkText(text, 350);
+         transIndex = 0;
+         transPlaying = true;
+         var langCode = mapLang(langSelect ? langSelect.value : 'fr');
+         var tVoice = getVoice(langCode) || getVoice((langCode||'').split('-')[0]) || getVoice('en-US');
+
+         function speakNext(){
+            if(!transPlaying) return;
+            if(transIndex >= transQueue.length){
+               transPlaying = false;
+               setTransState('');
+               updateButtons();
+               return;
+            }
+            var part = transQueue[transIndex++];
+            transUtter = new SpeechSynthesisUtterance(part);
+            transUtter.lang = langCode;
+            if(tVoice){
+               transUtter.voice = tVoice;
+               if(tVoice.lang) transUtter.lang = tVoice.lang;
+            }
+            transUtter.rate = 1;
+            transUtter.pitch = 1;
+            transUtter.volume = 1;
+            transUtter.onstart = function(){ setTransState('Lecture'); updateButtons(); };
+            transUtter.onpause = function(){ setTransState('En pause'); updateButtons(); };
+            transUtter.onresume = function(){ setTransState('Lecture'); updateButtons(); };
+            transUtter.onend = function(){ setTimeout(speakNext, 50); };
+            transUtter.onerror = function(e){ console.error(e); setTimeout(speakNext, 50); };
+            try { console.log('TTS chunk', transIndex, '/', transQueue.length, transUtter.lang, tVoice && tVoice.name); } catch(e) {}
+            setTimeout(function(){ synth.speak(transUtter); }, 0);
+         }
+
+         // Démarrer la lecture en file
+         speakNext();
+         updateButtons();
+      }
+      function pauseTrans(){
+         if(synth && synth.speaking && !synth.paused){
+            synth.pause();
+            setTransState('En pause');
+            updateButtons();
+         }
+      }
+      function stopTrans(){
+         transPlaying = false;
+         transQueue = [];
+         transIndex = 0;
+         if(synth && (synth.speaking || synth.paused)){
+            synth.cancel();
+         }
+         setTransState('');
+         updateButtons();
+      }
+      if(playBtn) playBtn.addEventListener('click', start);
+      if(pauseBtn) pauseBtn.addEventListener('click', pause);
+      if(stopBtn) stopBtn.addEventListener('click', stop);
+      if(transPlayBtn) transPlayBtn.addEventListener('click', startTrans);
+      if(transPauseBtn) transPauseBtn.addEventListener('click', pauseTrans);
+      if(transStopBtn) transStopBtn.addEventListener('click', stopTrans);
+      // Réagir lorsque le contenu traduit est mis à jour
+      document.addEventListener('translation:updated', function(){
+         setTransState('');
+         updateButtons();
+      });
+      updateButtons();
+   })();
+   </script>
+   {% endif %}
+
+   <!-- Modal de confirmation de suppression -->
+   {% if user_can_edit %}
+   <div class="modal fade" id="deleteActivityModal" tabindex="-1" aria-labelledby="deleteActivityModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title" id="deleteActivityModalLabel">Confirmer la Suppression</h5>
+               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+               <p>Êtes-vous sûr de vouloir supprimer l'activité <strong>"{{ activity.title }}"</strong> ?</p>
+               <p class="text-danger">Cette action est irréversible.</p>
+               
+               <!-- Informations sur les participants -->
+               {% if participant_count > 0 %}
+               <div class="alert alert-warning">
+                  <i class="fa-solid fa-exclamation-triangle me-2"></i>
+                  <strong>Attention :</strong> Cette activité a {{ participant_count }} participant{{ participant_count|pluralize:"s" }}. 
+                  Toutes les inscriptions seront également supprimées.
+               </div>
+               {% else %}
+               <div class="alert alert-info">
+                  <i class="fa-solid fa-info-circle me-2"></i>
+                  Cette activité n'a aucun participant.
+               </div>
+               {% endif %}
+               
+               <!-- Type de places -->
+               <div class="alert alert-secondary">
+                  <i class="fa-solid fa-info-circle me-2"></i>
+                  <strong>Type de places :</strong>
+                  {% if activity.max_participants == 0 %}
+                     Places illimitées
+                  {% else %}
+                     {{ activity.max_participants }} places maximum
+                  {% endif %}
+               </div>
+            </div>
+            <div class="modal-footer">
+               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+               <form method="post" action="{% url 'activities:delete' activity.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger">
+                     <i class="fa-solid fa-trash me-1"></i>Supprimer définitivement
+                  </button>
+               </form>
+            </div>
+         </div>
+      </div>
+   </div>
+   {% endif %}
+
+   <!-- Footer -->
+   <footer>
+      <div class="footer__area grey-bg">
+         <div class="container">
+            <div class="footer__top">
+               <div class="row">
+                  <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6">
+                     <div class="footer__widget mb-50 footer-col-1">
+                        <div class="footer__widget-logo mb-30">
+                           <a href="index.html"><img src="assets/img/logo/logo.png" alt=""></a>
+                        </div>
+                        <div class="footer__widget-content">
+                           <p>Aut cum mollitia reprehenderit. Eos cumque dicta adipisci amet architecto culpa.</p>
+                           <div class="footer__social">
+                              <span><a href="#"><i class="fab fa-facebook-f"></i></a></span>
+                              <span><a href="#" class="yt"><i class="fab fa-youtube"></i></a></span>
+                              <span><a href="#" class="tw"><i class="fab fa-twitter"></i></a></span>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-xxl-2 col-xl-2 col-lg-3 col-6">
+                     <div class="footer__widget mb-50 footer-col-2">
+                        <h3 class="footer__widget-title">Information</h3>
+                        <div class="footer__widget-content">
+                           <ul>
+                              <li><a href="#">About Us</a></li>
+                              <li><a href="#">Careers</a></li>
+                              <li><a href="#">Customer</a></li>
+                              <li><a href="#">Privacy</a></li>
+                              <li><a href="#">Service</a></li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-xxl-3 col-xl-3 col-lg-3 col-6">
+                     <div class="footer__widget mb-50 footer-col-3">
+                        <h3 class="footer__widget-title">Courses</h3>
+                        <div class="footer__widget-content">
+                           <ul>
+                              <li><a href="#">Masters Degree</a></li>
+                              <li><a href="#">Post GraduateU</a></li>
+                              <li><a href="#">Ndergraduate</a></li>
+                              <li><a href="#">Engineering</a></li>
+                              <li><a href="#">Ph.D Degree</a></li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6">
+                     <div class="footer__widget mb-50 footer-col-4">
+                        <h3 class="footer__widget-title">Sign Up for Our Newsletter</h3>
+                        <div class="footer__widget-content">
+                           <div class="footer__subscribe">
+                              <p>Receive weekly newsletter with educational, popular books and much more!</p>
+                              <form action="#">
+                                 <div class="footer__subscribe-input">
+                                    <input type="email" placeholder="Enter your email">
+                                    <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+                                 </div>
+                              </form>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </footer>
+
+   <!-- Scripts requis -->
+   <script src="{% static 'js/vendor/jquery.js' %}"></script>
+   <script src="{% static 'js/meanmenu.js' %}"></script>
+   <script src="{% static 'js/bootstrap-bundle.js' %}"></script>
+   <script src="{% static 'js/main.js' %}"></script>
+
+   <!-- Script de progression du quiz -->
+   <script>
+   // Utilitaires CSRF
+   function getCookie(name) {
+       const value = `; ${document.cookie}`;
+       const parts = value.split(`; ${name}=`);
+       if (parts.length === 2) return parts.pop().split(';').shift();
+   }
+   document.addEventListener('DOMContentLoaded', function() {
+       const quizForm = document.getElementById('quiz-form');
+       const progressText = document.getElementById('progress-text');
+       
+       if (quizForm && progressText) {
+           const totalQuestions = {{ quiz_questions|length|default:0 }};
+           
+           function updateProgress() {
+               let answered = 0;
+               
+               for (let i = 0; i < totalQuestions; i++) {
+                   const radioInputs = document.querySelectorAll(`input[name="question_${i}"]`);
+                   const textarea = document.querySelector(`textarea[name="question_${i}"]`);
+                   
+                   if (radioInputs.length > 0) {
+                       const isAnswered = Array.from(radioInputs).some(input => input.checked);
+                       if (isAnswered) answered++;
+                   } else if (textarea) {
+                       if (textarea.value.trim().length > 0) answered++;
+                   }
+               }
+               
+               progressText.textContent = `Progression: ${answered}/${totalQuestions} questions`;
+               
+               if (answered === totalQuestions) {
+                   progressText.className = 'text-success fw-bold';
+               } else if (answered > totalQuestions / 2) {
+                   progressText.className = 'text-warning';
+               } else {
+                   progressText.className = 'text-muted';
+               }
+           }
+           
+           quizForm.addEventListener('change', updateProgress);
+           quizForm.addEventListener('input', updateProgress);
+           
+           updateProgress();
+           
+           quizForm.addEventListener('submit', function(e) {
+               let allAnswered = true;
+               let unansweredQuestions = [];
+               
+               for (let i = 0; i < totalQuestions; i++) {
+                   const radioInputs = document.querySelectorAll(`input[name="question_${i}"]`);
+                   const textarea = document.querySelector(`textarea[name="question_${i}"]`);
+                   
+                   let isAnswered = false;
+                   
+                   if (radioInputs.length > 0) {
+                       isAnswered = Array.from(radioInputs).some(input => input.checked);
+                   } else if (textarea) {
+                       isAnswered = textarea.value.trim().length > 0;
+                   }
+                   
+                   if (!isAnswered) {
+                       allAnswered = false;
+                       unansweredQuestions.push(i + 1);
+                   }
+               }
+               
+               if (!allAnswered) {
+                   e.preventDefault();
+                   alert(`Veuillez répondre à toutes les questions avant de soumettre.\n\nQuestions non répondues: ${unansweredQuestions.join(', ')}`);
+                   return false;
+               }
+               
+               if (!confirm('Êtes-vous sûr de vouloir soumettre votre quiz ? Vous ne pourrez plus modifier vos réponses.')) {
+                   e.preventDefault();
+                   return false;
+               }
+           });
+       }
+   });
+   </script>
+
+   <!-- Script Traduction IA -->
+   <script>
+   document.addEventListener('DOMContentLoaded', function() {
+      const btn = document.getElementById('translate-btn');
+      const select = document.getElementById('translate-lang');
+      const statusEl = document.getElementById('translate-status');
+      const out = document.getElementById('translated-content');
+      if (!btn) return;
+
+      btn.addEventListener('click', function() {
+         const lang = select.value;
+         statusEl.textContent = 'Traduction en cours...';
+         out.style.display = 'none';
+         out.textContent = '';
+
+         fetch('{% url "activities:translate" activity.pk %}', {
+            method: 'POST',
+            headers: {
+               'Content-Type': 'application/json',
+               'X-Requested-With': 'XMLHttpRequest',
+               'X-CSRFToken': getCookie('csrftoken') || ''
+            },
+            body: JSON.stringify({ target_lang: lang })
+         })
+         .then(r => r.json())
+         .then(data => {
+            if (data.success) {
+               out.style.display = 'block';
+               out.textContent = data.translated;
+               statusEl.textContent = 'Traduction terminée (' + data.lang + ').';
+               // Informer le module TTS que du contenu traduit est disponible
+               try { document.dispatchEvent(new CustomEvent('translation:updated')); } catch(e) {}
+               // Activer explicitement le bouton Lecture (traduction)
+               try {
+                  var playBtn = document.getElementById('tts-trans-play');
+                  if (playBtn) playBtn.disabled = false;
+               } catch(e) {}
+            } else {
+               statusEl.textContent = 'Erreur: ' + (data.error || 'Traduction impossible.');
+            }
+         })
+         .catch(err => {
+            console.error(err);
+            statusEl.textContent = 'Erreur réseau.';
+         });
+      });
+   });
+   </script>
+</body>
+</html>

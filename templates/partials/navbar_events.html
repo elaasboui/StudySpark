@@ -1,0 +1,89 @@
+{% load static %}
+<header>
+  <div class="tp-header__area tp-header__transparent">
+    <div class="tp-header__main" id="header-sticky">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-6">
+            <div class="logo has-border">
+              <a href="/">
+                <img src="{% static 'img/logo/image.png' %}" alt="logo" style="width:190px; height:85px;">
+              </a>
+            </div>
+          </div>
+          <div class="col-xxl-6 col-xl-6 col-lg-7 d-none d-lg-block">
+            <div class="main-menu">
+              <nav id="mobile-menu">
+                <ul>
+                  <li>
+                    <a href="/">Home</a>
+                  </li>
+                  <li>
+                    <a href="/about-us.html">About</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'courses' %}">Courses</a>
+                  </li>
+                  <li class="has-dropdown">
+                    <a href="#">Pages</a>
+                    <ul class="submenu">
+                      <li><a href="/event.html">Events</a></li>
+                      <li><a href="/event-details.html">Event Details</a></li>
+                      <li><a href="/instructor.html">Instructor V1</a></li>
+                      <li><a href="/instructor-2.html">Instructor V2</a></li>
+                      <li><a href="/instructor-details.html">Instructor Details</a></li>
+                      <li><a href="/wishlist.html">Wishlist</a></li>
+                      {% if request.user.is_authenticated %}
+                        <li><a href="/profile/">View profil</a></li>
+                        <li><a href="{% url 'logout' %}">Logout</a></li>
+                      {% else %}
+                        <li><a href="{% url 'signin' %}">Sign In</a></li>
+                        <li><a href="{% url 'signup' %}">Sign Up</a></li>
+                      {% endif %}
+                      <li><a href="/faq.html">Faq</a></li>
+                      <li><a href="/404.html">404</a></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <a href="/event.html">Events</a>
+                  </li>
+                  <li><a href="/groups/">Groups</a></li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+          <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6 col-6">
+            <div class="tp-header__main-right d-flex justify-content-end align-items-center pl-30">
+              <div class="header-acttion-btns d-flex align-items-center d-none d-md-flex">
+                {% if user.is_authenticated %}
+                  <li class="has-dropdown" style="list-style:none;">
+                    <a href="/blog.html" aria-label="Blog">
+                      <i class="fa fa-user" style="color: aliceblue; width: 100px;"></i>
+                    </a>
+                  </li>
+                  <a href="{% url 'logout' %}" class="tp-btn br-0">
+                    <span>Logout</span>
+                    <div class="transition"></div>
+                  </a>
+                {% else %}
+                  <a href="tel:+(443)003030266" class="tp-phone-btn d-none d-xl-block"><i class="fa-thin fa-phone"></i>+(443)00 303 0266 <span></span></a>
+                  <a href="{% url 'signin' %}" class="tp-btn br-0">
+                    <span>Sign In <i class="fa-regular fa-arrow-right"></i> </span>
+                    <div class="transition"></div>
+                  </a>
+                {% endif %}
+              </div>
+              <div class="tp-header__hamburger ml-50 d-lg-none">
+                <button class="hamburger-btn offcanvas-open-btn">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Courses - StudySpark{% endblock %}
+
+{% block content %}
+<main>
+    <!-- breadcrumb -->
+    <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay"
+         data-background="/assets/img/breadcrumb/breadcrumb-bg.jpg">
+        <div class="container">
+            <div class="breadcrumb__content p-relative z-index-1">
+                <h3 class="breadcrumb__title">Courses</h3>
+                <div class="breadcrumb__list">
+                    <span><a href="{% url 'home' %}">Home</a></span>
+                    <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                    <span>Courses</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- courses -->
+    <section class="course__area pt-120 pb-120">
+        <div class="container">
+            {% if user.is_authenticated and user.role == 'teacher' %}
+                <div class="text-end mb-4">
+                    <a href="{% url 'add_course' %}" class="btn btn-primary">+ Add New Course</a>
+                </div>
+            {% endif %}
+
+            <!-- Search, Sort, and Filter -->
+            <form method="get" class="row mb-4">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control"
+                           placeholder="Search by course title..."
+                           value="{{ search_query }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="sort" class="form-select" onchange="this.form.submit()">
+                        <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Newest</option>
+                        <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Top Rated</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="category" class="form-select" onchange="this.form.submit()">
+                        <option value="" {% if not category %}selected{% endif %}>All Categories</option>
+                        {% for cat_value, cat_name in categories %}
+                            <option value="{{ cat_value }}" {% if category == cat_value %}selected{% endif %}>{{ cat_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </form>
+
+            <!-- Course list -->
+            <div class="row">
+                {% for course in courses %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <a href="{% url 'course_detail' course.id %}">
+                                {% if course.image %}
+                                    <img src="{{ course.image.url }}" class="card-img-top" alt="{{ course.title }}">
+                                {% else %}
+                                    <img src="{% static 'assets/img/courses/default_course.jpg' %}" class="card-img-top" alt="No image">
+                                {% endif %}
+                            </a>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ course.title }}</h5>
+                                <p class="card-text">{{ course.description|truncatechars:100 }}</p>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">
+                                        {% if course.price > 0 %}${{ course.price }}{% else %}Free{% endif %}
+                                    </span>
+                                    <a href="{% url 'course_detail' course.id %}" class="btn btn-sm btn-outline-primary">Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>No courses available.</p>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if courses.has_other_pages %}
+                <nav>
+                    <ul class="pagination justify-content-center mt-4">
+                        {% if courses.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ courses.previous_page_number }}&search={{ search_query }}&sort={{ sort_by }}&category={{ category }}">Previous</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+
+                        {% for num in courses.paginator.page_range %}
+                            {% if num == courses.number %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > courses.number|add:'-3' and num < courses.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}&search={{ search_query }}&sort={{ sort_by }}&category={{ category }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if courses.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ courses.next_page_number }}&search={{ search_query }}&sort={{ sort_by }}&category={{ category }}">Next</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}

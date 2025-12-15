@@ -1,0 +1,145 @@
+<!-- activities/templates/activities/submit_work.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-upload me-2"></i>Soumettre mon travail
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Informations sur l'activité -->
+                    <div class="alert alert-info">
+                        <h5>{{ activity.title }}</h5>
+                        <p class="mb-1">
+                            <strong>Date limite:</strong> 
+                            {{ activity.end_date|date:"d/m/Y H:i" }}
+                            {% if remaining_time %}
+                                <span class="badge bg-warning ms-2">Délai supplémentaire: {{ remaining_time }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Matériels de travail disponibles -->
+                    {% if work_materials %}
+                    <div class="mb-4">
+                        <h5 class="mb-3">
+                            <i class="fas fa-download me-2"></i>Matériel de travail disponible
+                        </h5>
+                        <div class="list-group">
+                            {% for material in work_materials %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ material.title }}</h6>
+                                        {% if material.description %}
+                                        <p class="mb-1 text-muted small">{{ material.description }}</p>
+                                        {% endif %}
+                                        <small class="text-muted">
+                                            <i class="fas fa-file me-1"></i>{{ material.file_extension }}
+                                            • {{ material.file_size }}
+                                        </small>
+                                    </div>
+                                    <a href="{% url 'activities:download_work_material' activity.pk material.id %}" 
+                                       class="btn btn-success btn-sm">
+                                        <i class="fas fa-download me-1"></i>Télécharger
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Formulaire de soumission -->
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.work_submission.id_for_label }}" class="form-label">
+                                <strong>Travail écrit *</strong>
+                            </label>
+                            {{ form.work_submission }}
+                            {% if form.work_submission.errors %}
+                            <div class="text-danger">
+                                {% for error in form.work_submission.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.work_submission.help_text }}</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.work_file.id_for_label }}" class="form-label">
+                                <strong>Fichier joint</strong>
+                            </label>
+                            {{ form.work_file }}
+                            {% if form.work_file.errors %}
+                            <div class="text-danger">
+                                {% for error in form.work_file.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.work_file.help_text }}</div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Important
+                            </h6>
+                            <p class="mb-0">
+                                Une fois soumis, vous ne pourrez plus modifier votre travail. 
+                                Assurez-vous de vérifier votre travail avant de le soumettre.
+                            </p>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'activities:detail' activity.pk %}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>Soumettre mon travail
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Compteur de caractères pour le champ de texte
+    const textArea = document.getElementById('{{ form.work_submission.id_for_label }}');
+    const charCount = document.createElement('div');
+    charCount.className = 'form-text text-end';
+    textArea.parentNode.appendChild(charCount);
+    
+    function updateCharCount() {
+        const length = textArea.value.length;
+        charCount.textContent = `${length} caractères`;
+        
+        if (length > 0) {
+            charCount.classList.remove('text-muted');
+            charCount.classList.add('text-success');
+        } else {
+            charCount.classList.remove('text-success');
+            charCount.classList.add('text-muted');
+        }
+    }
+    
+    textArea.addEventListener('input', updateCharCount);
+    updateCharCount();
+});
+</script>
+{% endblock %}

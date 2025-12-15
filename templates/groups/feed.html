@@ -1,0 +1,631 @@
+{% extends 'base_groups.html' %}
+{% block title %}Fil - {{ group.name }}{% endblock %}
+{% block content %}
+<section class="group-hero">
+  <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+    <div class="mb-3 mb-md-0">
+      <h1 class="mb-1">Fil d'actualité</h1>
+      <div class="small text-muted">{{ group.name }}</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="tp-btn tp-btn-3" href="{% url 'groups:detail' group.pk %}">
+        <i class="fa fa-arrow-left me-2"></i>Retour au groupe
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="tp-section pt-40 pb-60">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="post-card p-4 mb-4">
+          <h5 class="mb-3"><i class="fa fa-plus-circle me-2"></i>Créer une publication</h5>
+          {% if is_member %}
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label d-flex align-items-center justify-content-between">
+                <span>Contenu de votre publication</span>
+                <div class="d-flex gap-2">
+                  <button type="button" class="tp-btn tp-btn-3 btn-sm" id="ai-feed-btn">
+                    <i class="fa fa-magic me-1"></i>S'inspirer
+                  </button>
+                  <button type="button" class="tp-btn tp-btn-3 btn-sm" id="stt-feed-btn">
+                    <i class="fa fa-microphone"></i>
+                  </button>
+                </div>
+              </label>
+              <div class="input-group input-group-sm mb-2">
+                <input type="text" id="ai-feed-prompt" class="form-control" placeholder="Que souhaitez-vous publier ? (optionnel)">
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <select id="stt-lang-select" class="form-select form-select-sm me-2" style="width: auto;">
+                  <option value="auto">Auto-détection</option>
+                  <option value="fr-FR">Français</option>
+                  <option value="en-US">Anglais</option>
+                  <option value="ar-SA">Arabe</option>
+                </select>
+                <button type="button" class="tp-btn tp-btn-3 btn-sm" id="stt-feed-btn-2">
+                  <i class="fa fa-microphone"></i>
+                </button>
+              </div>
+              <div id="stt-status" class="small text-muted mb-2" style="display:none;"></div>
+              {{ post_form.content }} {{ post_form.content.errors.as_ul }}
+              <div class="small text-danger mt-1" data-moderation-status-for="id_content" style="display:none">Vérification du langage inapproprié…</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label"><i class="fa fa-image me-2"></i>Image (optionnelle)</label>
+              {{ post_form.image }} {{ post_form.image.errors.as_ul }}
+              <div class="form-text">Formats acceptés: JPG, PNG, GIF. Taille maximale: 5MB.</div>
+            </div>
+            <button class="tp-btn w-100" type="submit">
+              <i class="fa fa-paper-plane me-2"></i>Publier
+            </button>
+          </form>
+          {% else %}
+            <div class="alert alert-info d-flex align-items-center">
+              <i class="fa fa-info-circle fa-2x me-3"></i>
+              <div>
+                <strong>Rejoignez le groupe pour publier</strong>
+                <p class="mb-0">Vous devez être membre de ce groupe pour créer des publications.</p>
+              </div>
+              <a class="tp-btn tp-btn-3 ms-auto" href="{% url 'groups:join' group.pk %}">
+                <i class="fa fa-user-plus me-2"></i>Rejoindre le groupe
+              </a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="mb-0"><i class="fa fa-stream me-2"></i>Publications récentes</h5>
+          <span class="badge bg-primary rounded-pill">{{ posts|length }}</span>
+        </div>
+
+        <div id="feed-list">
+          {% for p in posts %}
+          <div class="tp-card p-4 mb-4 shadow-sm rounded-3 post-item" data-post-id="{{ p.pk }}">
+            <div class="d-flex align-items-center mb-3">
+              <div class="me-3">
+                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                  <i class="fa fa-user text-white"></i>
+                </div>
+              </div>
+              <div class="flex-grow-1">
+                <strong class="d-block">{{ p.author.username }}</strong>
+                <div class="small text-muted">{{ p.created_at|date:"d/m/Y H:i" }}</div>
+              </div>
+              {# Django template if doesn't support parentheses; expand condition left-to-right #}
+              {% if user.is_authenticated and p.author == user or user.is_authenticated and is_owner_or_teacher %}
+              <form method="post" action="{% url 'groups:feed_post_delete' group.pk p.pk %}" class="ms-2" onsubmit="return confirm('Supprimer cette publication ?');">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger" type="submit">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              <p class="mb-0">{{ p.content|linebreaks }}</p>
+              {% if p.image %}
+                <img class="img-fluid rounded mb-3" src="{{ p.image.url }}" alt="image de publication">
+              {% endif %}
+            </div>
+            {% with likes=p.reactions.all|dictsortreversed:"created_at" %}{% endwith %}
+            <div class="d-flex align-items-center gap-2 mb-3" data-reaction-row>
+              {% if is_member %}
+                <a class="tp-btn tp-btn-3 btn-sm" href="{% url 'groups:feed_react' group.pk p.pk 'like' %}">
+                  <i class="fa fa-thumbs-up me-1"></i> <span class="like-count">{{ p.like_count }}</span>
+                </a>
+                <a class="tp-btn tp-btn-3 btn-sm" href="{% url 'groups:feed_react' group.pk p.pk 'dislike' %}">
+                  <i class="fa fa-thumbs-down me-1"></i> <span class="dislike-count">{{ p.dislike_count }}</span>
+                </a>
+              {% else %}
+                <span class="text-muted">
+                  <i class="fa fa-thumbs-up me-1"></i> {{ p.like_count }} 
+                  <i class="fa fa-thumbs-down ms-2 me-1"></i> {{ p.dislike_count }}
+                </span>
+              {% endif %}
+              <span class="ms-auto text-muted">
+                <i class="fa fa-comment me-1"></i> {{ p.comments.count }} commentaire{% if p.comments.count != 1 %}s{% endif %}
+              </span>
+            </div>
+            <div class="small text-muted mb-3" data-post-stats>
+              <button class="btn btn-sm btn-outline-primary me-2" onclick="playSpeech('{{ p.content|escapejs }}')">
+                <i class="fa fa-play"></i> Lire
+              </button>
+              <button class="btn btn-sm btn-outline-danger" onclick="stopSpeech()">
+                <i class="fa fa-stop"></i> Arrêter
+              </button>
+            </div>
+            <div class="mt-3">
+              <h6 class="mb-3"><i class="fa fa-comments me-2"></i>Commentaires ({{ p.comments.count }})</h6>
+              {% for c in p.comments.all %}
+                <div class="mb-3 p-3 bg-light rounded">
+                  <div class="d-flex justify-content-between mb-1">
+                    <strong>{{ c.user.username }}</strong>
+                    <span class="small text-muted">{{ c.created_at|date:"d/m/Y H:i" }}</span>
+                  </div>
+                  <div>{{ c.body|linebreaks }}</div>
+                </div>
+              {% empty %}
+                <div class="text-muted mb-3">Aucun commentaire pour l'instant.</div>
+              {% endfor %}
+            </div>
+            {% if is_member %}
+              <form method="post" action="{% url 'groups:feed_comment' group.pk p.pk %}" class="mt-3" novalidate>
+                {% csrf_token %}
+                <div class="mb-2">{{ comment_form.body }} {{ comment_form.body.errors.as_ul }}</div>
+                <button class="tp-btn tp-btn-3 btn-sm" type="submit">
+                  <i class="fa fa-comment me-2"></i>Commenter
+                </button>
+              </form>
+            {% else %}
+              <div class="alert alert-light mt-3">
+                <i class="fa fa-info-circle me-2"></i>Rejoignez le groupe pour commenter.
+              </div>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="tp-card p-5 text-center">
+            <i class="fa fa-newspaper fa-3x text-muted mb-3"></i>
+            <h5 class="mb-2">Aucune publication pour l'instant</h5>
+            <p class="text-muted mb-0">Soyez le premier à publier dans ce fil d'actualité !</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="tp-card p-4 sticky-top" style="top: 100px;">
+          <h5 class="mb-3"><i class="fa fa-info-circle me-2"></i>À propos du groupe</h5>
+          <div class="d-flex align-items-center mb-3">
+            {% if group.image %}
+              <img src="{{ group.image.url }}" alt="{{ group.name }}" class="rounded-circle me-3" width="50" height="50">
+            {% else %}
+              <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                <i class="fa fa-users text-white"></i>
+              </div>
+            {% endif %}
+            <div>
+              <strong>{{ group.name }}</strong>
+              <div class="small text-muted">{{ group.memberships.count }} membres</div>
+            </div>
+          </div>
+          <p class="small text-muted">{{ group.description|truncatewords:20 }}</p>
+          <div class="d-grid gap-2">
+            <a class="tp-btn tp-btn-3" href="{% url 'groups:detail' group.pk %}">
+              <i class="fa fa-arrow-left me-2"></i>Retour au groupe
+            </a>
+            {% if not is_member and user.is_authenticated %}
+              <a class="tp-btn" href="{% url 'groups:join' group.pk %}">
+                <i class="fa fa-user-plus me-2"></i>Rejoindre le groupe
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function() {
+    const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${wsScheme}://127.0.0.1:8001/ws/groups/{{ group.pk }}/feed/`);
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      const list = document.getElementById('feed-list');
+      if (!data || !list) return;
+      if (data.type === 'feed.post.created' || data.type === 'post.created') {
+        const card = document.createElement('div');
+        card.className = 'tp-card p-4 mb-4 shadow-sm rounded-3 post-item';
+        card.setAttribute('data-post-id', data.id);
+        card.innerHTML = `
+          <div class="d-flex align-items-center mb-3">
+            <div class="me-3">
+              <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                <i class="fa fa-user text-white"></i>
+              </div>
+            </div>
+            <div class="flex-grow-1">
+              <strong class="d-block">${data.author}</strong>
+              <div class="small text-muted">${new Date(data.created_at || Date.now()).toLocaleString()}</div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <p class="mb-0">${(data.content||data.body||'').replace(/\n/g,'<br/>')}</p>
+            ${data.image ? `<img class="img-fluid rounded mb-3" src="${data.image}" alt="image de publication">` : ''}
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-3" data-reaction-row>
+            <a class="tp-btn tp-btn-3 btn-sm" href="{% url 'groups:feed_react' group.pk 0 'like' %}" onclick="return reactInline(event, ${data.id}, 'like')">
+              <i class="fa fa-thumbs-up me-1"></i> <span class="like-count">0</span>
+            </a>
+            <a class="tp-btn tp-btn-3 btn-sm" href="{% url 'groups:feed_react' group.pk 0 'dislike' %}" onclick="return reactInline(event, ${data.id}, 'dislike')">
+              <i class="fa fa-thumbs-down me-1"></i> <span class="dislike-count">0</span>
+            </a>
+            <span class="ms-auto text-muted">
+              <i class="fa fa-comment me-1"></i> 0 commentaires
+            </span>
+          </div>
+          <div class="small text-muted mb-3" data-post-stats>
+            <button class="btn btn-sm btn-outline-primary me-2" onclick="playSpeech('${(data.content||data.body||'').replace(/'/g, "\\'")}');">
+              <i class="fa fa-play"></i> Lire
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="stopSpeech()">
+              <i class="fa fa-stop"></i> Arrêter
+            </button>
+          </div>
+          <div class="mt-3">
+            <h6 class="mb-3"><i class="fa fa-comments me-2"></i>Commentaires (0)</h6>
+            <div class="text-muted mb-3">Aucun commentaire pour l'instant.</div>
+          </div>
+          <form class="mt-3" onsubmit="return commentInline(event, ${data.id});">
+            <div class="mb-2"><textarea class="form-control" rows="2" placeholder="Ajouter un commentaire..."></textarea></div>
+            <button class="tp-btn tp-btn-3 btn-sm" type="submit">
+              <i class="fa fa-comment me-2"></i>Commenter
+            </button>
+          </form>
+        `;
+        list.prepend(card);
+      } else if (data.type === 'feed.comment.created' || data.type === 'comment.created') {
+        const card = list.querySelector(`[data-post-id="${data.post_id}"]`);
+        if (!card) return;
+        const commentsWrap = document.createElement('div');
+        commentsWrap.className = 'mb-3 p-3 bg-light rounded';
+        commentsWrap.innerHTML = `
+          <div class="d-flex justify-content-between mb-1">
+            <strong>${data.author}</strong>
+            <span class="small text-muted">${new Date(data.created_at || Date.now()).toLocaleString()}</span>
+          </div>
+          <div>${(data.body||'').replace(/\n/g,'<br/>')}</div>
+        `;
+        const commentsSection = card.querySelector('h6');
+        if (commentsSection) {
+          commentsSection.parentNode.insertBefore(commentsWrap, commentsSection.nextSibling);
+        }
+        const stats = card.querySelector('[data-post-stats]');
+        if (stats) {
+          const m = stats.textContent.match(/(\d+) réactions • (\d+) commentaires/);
+          if (m) {
+            const reactions = parseInt(m[1]);
+            const comments = parseInt(m[2])+1;
+            stats.textContent = `${reactions} réactions • ${comments} commentaires`;
+          }
+        }
+      } else if (data.type === 'feed.reaction.updated' || data.type === 'reaction.updated') {
+        const card = list.querySelector(`[data-post-id="${data.post_id}"]`);
+        if (!card) return;
+        // Update per-type counters if present
+        if (typeof data.like_count !== 'undefined' && typeof data.dislike_count !== 'undefined') {
+          const likeEl = card.querySelector('.like-count');
+          const dislikeEl = card.querySelector('.dislike-count');
+          if (likeEl) likeEl.textContent = data.like_count;
+          if (dislikeEl) dislikeEl.textContent = data.dislike_count;
+          const stats = card.querySelector('[data-post-stats]');
+          if (stats) {
+            // total reactions is sum of like+dislike
+            const total = (parseInt(data.like_count)||0) + (parseInt(data.dislike_count)||0);
+            const m = stats.textContent.match(/\d+ réactions • (\d+) commentaires/);
+            const comments = m ? parseInt(m[1]) : 0;
+            stats.textContent = `${total} réactions • ${comments} commentaires`;
+          }
+        }
+      }
+    };
+
+    window.reactInline = function(e, postId, value) {
+      e.preventDefault();
+      fetch(`{% url 'groups:feed_react' group.pk 0 'like' %}`.replace('/0/', `/${postId}/`).replace('like', value), {
+        headers: {'X-Requested-With':'XMLHttpRequest'}
+      }).then(()=>{});
+      return false;
+    }
+    window.commentInline = function(e, postId) {
+      e.preventDefault();
+      const textarea = e.target.querySelector('textarea');
+      const body = textarea.value.trim();
+      if (!body) return false;
+      fetch(`{% url 'groups:feed_comment' group.pk 0 %}`.replace('/0', `/${postId}`), {
+        method: 'POST',
+        headers: {'X-Requested-With':'XMLHttpRequest','X-CSRFToken': getCookie('csrftoken'), 'Content-Type':'application/x-www-form-urlencoded'},
+        body: new URLSearchParams({body})
+      }).then(()=>{ textarea.value=''; });
+      return false;
+    }
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+  })();
+</script>
+<script>
+  (function(){
+    let currentUtterance = null;
+    window.playSpeech = function(text) {
+      if (!text || !window.speechSynthesis) return;
+      stopSpeech(); // Stop any current
+      const utterance = new SpeechSynthesisUtterance(text);
+      // Simple language detection
+      if (/[\u0600-\u06FF]/.test(text)) utterance.lang = 'ar-SA'; // Arabic
+      else if (/\b(the|and|you|for|with|this|that|to|from|on|in)\b/i.test(text)) utterance.lang = 'en-US'; // English
+      else utterance.lang = 'fr-FR'; // French default
+      utterance.rate = 1;
+      utterance.pitch = 1;
+      currentUtterance = utterance;
+      window.speechSynthesis.speak(utterance);
+    };
+    window.stopSpeech = function() {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      currentUtterance = null;
+    };
+  })();
+</script>
+<script>
+  (function(){
+    const sttBtn = document.getElementById('stt-feed-btn');
+    const sttBtn2 = document.getElementById('stt-feed-btn-2');
+    const langSelect = document.getElementById('stt-lang-select');
+    if (!sttBtn || !sttBtn2 || !langSelect) return;
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      sttBtn.disabled = true;
+      sttBtn.title = 'Reconnaissance vocale non supportée dans ce navigateur';
+      sttBtn2.disabled = true;
+      sttBtn2.title = 'Reconnaissance vocale non supportée dans ce navigateur';
+      return;
+    }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let finalText = '';
+    function resetBtn(){ 
+      sttBtn.innerHTML = '<i class="fa fa-microphone"></i>'; 
+      sttBtn.classList.remove('btn-danger'); 
+      sttBtn.classList.add('tp-btn-3'); 
+      sttBtn2.innerHTML = '<i class="fa fa-microphone"></i>'; 
+      sttBtn2.classList.remove('btn-danger'); 
+      sttBtn2.classList.add('tp-btn-3'); 
+      setStatus(''); 
+      enableAI(true); 
+    }
+    function setStopBtn(){ 
+      sttBtn.innerHTML = '<i class="fa fa-stop"></i>'; 
+      sttBtn.classList.remove('tp-btn-3'); 
+      sttBtn.classList.add('btn-danger'); 
+      sttBtn2.innerHTML = '<i class="fa fa-stop"></i>'; 
+      sttBtn2.classList.remove('tp-btn-3'); 
+      sttBtn2.classList.add('btn-danger'); 
+      setStatus('Écoute en cours... Parlez maintenant.'); 
+      enableAI(false); 
+    }
+    function enableAI(enable){ 
+      const aiBtn = document.getElementById('ai-feed-btn'); 
+      if (aiBtn) aiBtn.disabled = !enable; 
+    }
+    function setStatus(text){ 
+      const el = document.getElementById('stt-status'); 
+      if (el) { 
+        el.textContent = text; 
+        el.style.display = text ? '' : 'none'; 
+      } 
+    }
+    function stopRecognition(){
+      if (!recognition) return;
+      recognition.stop();
+      recognition = null;
+      resetBtn();
+    }
+    function startRecognition() {
+      if (recognition){ stopRecognition(); return; }
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      const selectedLang = langSelect.value;
+      if (selectedLang === 'auto') {
+        // Try to auto-detect based on existing text or default to fr-FR
+        const existingText = (document.getElementById('id_content')?.value || '').trim();
+        if (/[\u0600-\u06FF]/.test(existingText)) {
+          recognition.lang = 'ar-SA';
+        } else if (/\b(the|and|you|for|with|this|that|to|from|on|in)\b/i.test(existingText)) {
+          recognition.lang = 'en-US';
+        } else {
+          recognition.lang = 'fr-FR';
+        }
+      } else {
+        recognition.lang = selectedLang;
+      }
+      finalText = (document.getElementById('id_content')?.value || '').trim();
+      setStopBtn();
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += (finalText ? ' ' : '') + transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        const ta = document.getElementById('id_content');
+        if (ta) ta.value = finalText + (interimTranscript ? ' ' + interimTranscript : '');
+      };
+      recognition.onend = () => { 
+        setStatus('Reconnaissance terminée.'); 
+        setTimeout(() => setStatus(''), 2000); 
+        stopRecognition(); 
+      };
+      recognition.onerror = (event) => { 
+        console.error('Speech recognition error', event.error); 
+        setStatus('Erreur: ' + event.error); 
+        setTimeout(() => setStatus(''), 3000); 
+        stopRecognition(); 
+      };
+      try {
+        recognition.start();
+      } catch(e) {
+        console.error('Failed to start recognition', e);
+        stopRecognition();
+      }
+    }
+    sttBtn.addEventListener('click', startRecognition);
+    sttBtn2.addEventListener('click', startRecognition);
+  })();
+</script>
+<script>
+  (function(){
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+    const input = document.getElementById('id_content');
+    const pending = { };
+    function setStatus(text, show){
+      const el = document.querySelector('[data-moderation-status-for="id_content"]');
+      if (!el) return;
+      el.textContent = text || 'Vérification du langage inapproprié…';
+      el.style.display = show ? '' : 'none';
+    }
+    function debounceModerate(){
+      if (!input) return;
+      if (pending.t) clearTimeout(pending.t);
+      pending.t = setTimeout(async ()=>{
+        const text = (input.value||'').trim();
+        if (!text){ setStatus('', false); return; }
+        setStatus('Vérification du langage inapproprié…', true);
+        try{
+          const res = await fetch('{% url "groups:moderate_text" %}', {
+            method: 'POST',
+            headers: {'X-Requested-With':'XMLHttpRequest','X-CSRFToken': getCookie('csrftoken'), 'Content-Type':'application/json'},
+            body: JSON.stringify({text})
+          });
+          const data = await res.json();
+          if (data && data.ok){
+            if (data.clean){ setStatus('', false); }
+            else { setStatus('Langage inapproprié détecté. Veuillez reformuler.', true); }
+          } else { setStatus('', false); }
+        } catch(e){ setStatus('', false); }
+      }, 450);
+    }
+    if (input){ ['input','blur','change'].forEach(ev=> input.addEventListener(ev, debounceModerate)); }
+  })();
+</script>
+<script>
+  (function(){
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+    function setStatus(text, show){
+      const el = document.querySelector('[data-moderation-status-for="id_content"]');
+      if (!el) return;
+      el.textContent = text || 'Vérification du langage inapproprié…';
+      el.style.display = show ? '' : 'none';
+    }
+    const form = (function(){ const ta = document.querySelector('textarea[name="content"]'); return ta ? ta.closest('form') : null; })();
+    if (!form) return;
+    let submitting = false;
+    form.addEventListener('submit', async function(e){
+      if (submitting) return; // already validated
+      e.preventDefault();
+      submitting = true;
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn){ 
+        btn.disabled = true; 
+        btn.dataset._txt = btn.innerHTML; 
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin me-2"></i>Vérification…'; 
+      }
+      const input = document.getElementById('id_content');
+      let flagged = false;
+      const text = (input?.value||'').trim();
+      if (text){
+        setStatus('Vérification du langage inapproprié…', true);
+        try{
+          const res = await fetch('{% url "groups:moderate_text" %}', {
+            method: 'POST',
+            headers: {'X-Requested-With':'XMLHttpRequest','X-CSRFToken': getCookie('csrftoken'), 'Content-Type':'application/json'},
+            body: JSON.stringify({text})
+          });
+          const data = await res.json();
+          if (data && data.ok){
+            if (data.clean){ setStatus('', false); }
+            else { setStatus('Langage inapproprié détecté. Veuillez reformuler.', true); flagged = true; }
+          } else { setStatus('', false); }
+        } catch(e){ setStatus('', false); }
+      }
+      if (flagged){ 
+        if (btn){ 
+          btn.disabled=false; 
+          btn.innerHTML = btn.dataset._txt || '<i class="fa fa-paper-plane me-2"></i>Publier'; 
+        } 
+        submitting = false; 
+        return; 
+      }
+      form.submit();
+    });
+  })();
+</script>
+<script>
+  // AI inspiration handler (restored)
+  (function(){
+    const btn = document.getElementById('ai-feed-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async ()=>{
+      try {
+        btn.disabled = true; 
+        btn.innerHTML='<i class="fa fa-spinner fa-spin me-1"></i>...';
+        const url = new URL('{% url "groups:ai_suggest" %}', window.location.origin);
+        url.searchParams.set('kind','post');
+        url.searchParams.set('field','content');
+        const prompt = (document.getElementById('ai-feed-prompt')?.value || '').trim();
+        url.searchParams.set('topic', prompt || 'Groupe: {{ group.name|escapejs }}');
+        const res = await fetch(url.toString(), {headers:{'X-Requested-With':'XMLHttpRequest'}});
+        const data = await res.json();
+        if (data && data.text){
+          const ta = document.getElementById('id_content');
+          if (ta) ta.value = data.text;
+        } else {
+          console.error('AI suggestion failed:', data);
+        }
+      } catch (error) {
+        console.error('AI suggestion error:', error);
+      } finally { 
+        btn.disabled=false; 
+        btn.innerHTML = "<i class='fa fa-magic me-1'></i>S'inspirer"; 
+      }
+    });
+  })();
+</script>
+<style>
+  .post-item {
+    border-left: 4px solid #3b82f6;
+    transition: all 0.3s ease;
+  }
+  
+  .post-item:hover {
+    border-left-color: #60a5fa;
+    transform: translateX(5px);
+  }
+  
+  .bg-light {
+    background-color: #f8f9fa !important;
+  }
+  
+  .form-control, .form-select {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+  }
+  
+  .form-control:focus, .form-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,273 @@
+<!-- activities/activity_list.html -->
+{% load static %}
+<!DOCTYPE html>
+<html class="no-js" lang="zxx">
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <title>Activités - StudySpark</title>
+   <meta name="description" content="">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+   <!-- Place favicon.ico in the root directory -->
+   <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/logo/image.png' %}">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+   <link rel="stylesheet" href="{% static 'css/meanmenu.css' %}">
+   <link rel="stylesheet" href="{% static 'css/animate.css' %}">
+   <link rel="stylesheet" href="{% static 'css/slick.css' %}">
+   <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+   <link rel="stylesheet" href="{% static 'css/nice-select.css' %}">
+   <link rel="stylesheet" href="{% static 'css/font-awesome-pro.css' %}">
+   <link rel="stylesheet" href="{% static 'css/elegent-icons.css' %}">
+   <link rel="stylesheet" href="{% static 'css/spacing.css' %}">
+   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+   {% load static %}
+   <header>
+      <!-- Header content remains the same -->
+   </header>
+
+   <main>
+      <!-- Breadcrumb area -->
+      <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay"
+           data-background="{% static 'img/breadcrumb/event.jpg' %}">
+         <div class="container">
+            <div class="row">
+               <div class="col-xxl-12">
+                  <div class="breadcrumb__content p-relative z-index-1">
+                     <h3 class="breadcrumb__title">Activités Pédagogiques</h3>
+                     <div class="breadcrumb__list">
+                        <span><a href="{% url 'home' %}">Home</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span>Activités</span>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <!-- Activities section -->
+      <div class="tp-event-3__section pt-120 pb-120 p-relative fix"  style="background-color:rgb(255, 255, 255);">
+         <div class="container">
+            <div class="row">
+               <div class="col-lg-12">
+                  <div class="tp-section__title-wrapper text-center mb-60">
+                     <h3 class="tp-section__title mb-15">Activités Pédagogiques</h3>
+                     <p>Découvrez toutes nos activités éducatives</p>
+                  </div>
+               </div>
+            </div>
+
+            <div class="container mt-5">
+               <!-- Actions buttons -->
+               <div class="d-flex justify-content-between align-items-center mb-4">
+                  <div class="btn-group">
+                     {% if user_is_teacher %}
+                     <a href="{% url 'activities:create' %}" class="tp-btn">
+                         <i class="fa-solid fa-plus me-2"></i>Créer une activité
+                     </a>
+                     <a href="{% url 'activities:my_activities' %}" class="tp-btn br-0">
+                         <i class="fa-solid fa-list me-2"></i>Mes activités
+                     </a>
+                     {% endif %}
+                     {% if user_is_student %}
+                     <a href="{% url 'activities:my_enrollments' %}" class="tp-btn br-0">
+                         <i class="fa-solid fa-bookmark me-2"></i>Mes inscriptions
+                     </a>
+                     {% endif %}
+                  </div>
+                  
+                  <!-- Filter form (status only) -->
+                 <div class="d-flex gap-3">
+                    <form method="get" class="d-flex gap-2">
+                        <select name="status" class="form-select" onchange="this.form.submit()">
+                            <option value="all" {% if current_status == 'all' %}selected{% endif %}>Toutes</option>
+                            <option value="upcoming" {% if current_status == 'upcoming' %}selected{% endif %}>À venir</option>
+                            <option value="ongoing" {% if current_status == 'ongoing' %}selected{% endif %}>En cours</option>
+                            <option value="past" {% if current_status == 'past' %}selected{% endif %}>Passées</option>
+                        </select>
+                    </form>
+                 </div>
+               </div>
+
+               <!-- Activities grid -->
+               {% if page_obj %}
+               <div class="row">
+                  {% for activity in page_obj %}
+                  <div class="col-xl-4 col-lg-6 col-md-6">
+                     <div class="activity-card card mb-4 h-100">
+                        <div class="card-header bg-transparent border-bottom-0 pb-0">
+                           <div class="d-flex justify-content-between align-items-start mb-2">
+                              <span class="badge {% if activity.is_ongoing %}bg-success{% elif activity.is_upcoming %}bg-primary{% else %}bg-secondary{% endif %}">
+                                 {% if activity.is_ongoing %}
+                                    En cours
+                                 {% elif activity.is_upcoming %}
+                                    À venir
+                                 {% else %}
+                                    Terminée
+                                 {% endif %}
+                              </span>
+                              {% if 'quiz' in activity.title.lower %}
+                              <span class="badge bg-warning">Quiz</span>
+                              {% endif %}
+                           </div>
+                           <h5 class="card-title d-flex align-items-center gap-2">
+                              {{ activity.title }}
+                              {% if user_is_student and activity.user_is_enrolled and activity.user_is_completed %}
+                              <span class="badge bg-success">Traité</span>
+                              {% endif %}
+                           </h5>
+                        </div>
+                        
+                        <div class="card-body">
+                           <p class="card-text text-muted mb-2">
+                              <i class="fa-regular fa-calendar me-1"></i>
+                              {{ activity.start_date|date:"d/m/Y H:i" }}
+                           </p>
+                           
+                           <p class="card-text text-muted mb-2">
+                              <i class="fa-regular fa-user me-1"></i>
+                              Par {{ activity.created_by.get_full_name|default:activity.created_by.username }}
+                           </p>
+                           
+                           <p class="card-text">
+                              {{ activity.content|truncatewords:20 }}
+                           </p>
+                           
+                           <div class="activity-meta mb-3">
+                              <div class="d-flex justify-content-between align-items-center text-sm">
+                                 <span class="text-muted">
+                                    <i class="fa-solid fa-users me-1"></i>
+                                    {% if activity.max_participants == 0 %}
+                                       Places illimitées
+                                    {% else %}
+                                       {{ activity.participant_count }} / {{ activity.max_participants }} places
+                                    {% endif %}
+                                 </span>
+                                 <span class="text-muted">
+                                    <i class="fa-regular fa-clock me-1"></i>
+                                    {{ activity.duration_days }} jour{{ activity.duration_days|pluralize:"s" }}
+                                 </span>
+                              </div>
+                           </div>
+                           
+                           <!-- Progress bar for limited spots -->
+                           {% if activity.max_participants > 0 %}
+                           <div class="progress mb-3" style="height: 6px;">
+                              {% widthratio activity.participant_count activity.max_participants 100 as percentage %}
+                              <div class="progress-bar {% if activity.participant_count >= activity.max_participants %}bg-danger{% else %}bg-success{% endif %}" 
+                                   role="progressbar" 
+                                   style="width: {{ percentage }}%"
+                                   aria-valuenow="{{ activity.participant_count }}" 
+                                   aria-valuemin="0" 
+                                   aria-valuemax="{{ activity.max_participants }}">
+                              </div>
+                           </div>
+                           {% endif %}
+                        </div>
+                        
+                        <div class="card-footer bg-transparent border-top-0">
+                           <div class="d-flex justify-content-between align-items-center">
+                              <a href="{% url 'activities:detail' activity.pk %}" class="btn btn-outline-primary btn-sm">
+                                 <i class="fa-regular fa-eye me-1"></i>Détails
+                              </a>
+                              
+                              {% if user_is_student %}
+                                 {% if activity.user_is_enrolled %}
+                                 <span class="badge bg-success">
+                                    <i class="fa-solid fa-check me-1"></i>Inscrit
+                                 </span>
+                                 {% elif activity.has_available_spots and not activity.is_past %}
+                                 <a href="{% url 'activities:enroll' activity.pk %}" class="btn btn-success btn-sm">
+                                    <i class="fa-solid fa-plus me-1"></i>S'inscrire
+                                 </a>
+                                 {% endif %}
+                              {% endif %}
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  {% endfor %}
+               </div>
+
+               <!-- Pagination -->
+               {% if page_obj.has_other_pages %}
+               <div class="row mt-5">
+                  <div class="col-12">
+                     <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                           {% if page_obj.has_previous %}
+                           <li class="page-item">
+                              <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">
+                                 <i class="fa-solid fa-chevron-left"></i>
+                              </a>
+                           </li>
+                           {% endif %}
+                           
+                           {% for num in page_obj.paginator.page_range %}
+                              {% if page_obj.number == num %}
+                              <li class="page-item active">
+                                 <span class="page-link">{{ num }}</span>
+                              </li>
+                              {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                              <li class="page-item">
+                                 <a class="page-link" href="?page={{ num }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">{{ num }}</a>
+                              </li>
+                              {% endif %}
+                           {% endfor %}
+                           
+                           {% if page_obj.has_next %}
+                           <li class="page-item">
+                              <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">
+                                 <i class="fa-solid fa-chevron-right"></i>
+                              </a>
+                           </li>
+                           {% endif %}
+                        </ul>
+                     </nav>
+                  </div>
+               </div>
+               {% endif %}
+
+               {% else %}
+               <div class="text-center py-5">
+                  <i class="fa-solid fa-calendar-xmark fa-3x text-muted mb-3"></i>
+                  <h4 class="text-muted">Aucune activité à afficher</h4>
+                  <p class="text-muted">Il n'y a pas d'activités pour le moment.</p>
+                  {% if user_is_teacher %}
+                  <a href="{% url 'activities:create' %}" class="tp-btn mt-3">
+                     <i class="fa-solid fa-plus me-2"></i>Créer la première activité
+                  </a>
+                  {% endif %}
+               </div>
+               {% endif %}
+            </div>
+         </div>
+      </div>
+   </main>
+
+   <footer>
+      <!-- Footer content remains the same -->
+   </footer>
+
+   <script src="{% static 'js/vendor/jquery.js' %}"></script>
+   <script src="{% static 'js/vendor/waypoints.js' %}"></script>
+   <script src="{% static 'js/bootstrap-bundle.js' %}"></script>
+   <script src="{% static 'js/meanmenu.js' %}"></script>
+   <script src="{% static 'js/swiper-bundle.js' %}"></script>
+   <script src="{% static 'js/slick.js' %}"></script>
+   <script src="{% static 'js/magnific-popup.js' %}"></script>
+   <script src="{% static 'js/parallax.js' %}"></script>
+   <script src="{% static 'js/backtotop.js' %}"></script>
+   <script src="{% static 'js/nice-select.js' %}"></script>
+   <script src="{% static 'js/counterup.js' %}"></script>
+   <script src="{% static 'js/wow.js' %}"></script>
+   <script src="{% static 'js/isotope-pkgd.js' %}"></script>
+   <script src="{% static 'js/imagesloaded-pkgd.js' %}"></script>
+   <script src="{% static 'js/ajax-form.js' %}"></script>
+   <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

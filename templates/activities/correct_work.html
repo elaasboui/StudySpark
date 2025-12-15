@@ -1,0 +1,163 @@
+<!-- activities/templates/activities/correct_work.html -->
+{% load static %}
+<!DOCTYPE html>
+<html class="no-js" lang="zxx">
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <title>Corriger le travail - {{ activity.title }}</title>
+   <meta name="description" content="">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+   <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/logo/image.png' %}">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+   {% load static %}
+   <header>
+      <!-- Votre en-tête existant -->
+   </header>
+
+   <main>
+      <!-- Breadcrumb area -->
+      <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay"
+           data-background="{% static 'img/breadcrumb/event.jpg' %}">
+         <div class="container">
+            <div class="row">
+               <div class="col-xxl-12">
+                  <div class="breadcrumb__content p-relative z-index-1">
+                     <h3 class="breadcrumb__title">Corriger le travail</h3>
+                     <div class="breadcrumb__list">
+                        <span><a href="{% url 'home' %}">Home</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span><a href="{% url 'activities:list' %}">Activités</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span><a href="{% url 'activities:detail' activity.pk %}">{{ activity.title|truncatewords:3 }}</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span>Corriger travail</span>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <!-- Correct work section -->
+      <div class="tp-event-3__section pt-120 pb-120 p-relative fix" style="background-color:rgb(255, 255, 255);">
+         <div class="container">
+            <div class="row justify-content-center">
+               <div class="col-lg-10">
+                  <div class="card shadow-sm">
+                     <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">
+                           <i class="fas fa-check-circle me-2"></i>Corriger le travail
+                        </h4>
+                     </div>
+                     
+                     <div class="card-body">
+                        <!-- Student information -->
+                        <div class="student-info alert alert-info">
+                           <h5>
+                              <i class="fas fa-user-graduate me-2"></i>
+                              Travail de {{ enrollment.user.get_full_name }}
+                           </h5>
+                           <p class="mb-1">
+                              <strong>Soumis le :</strong> {{ enrollment.work_submitted_at|date:"d/m/Y à H:i" }}
+                           </p>
+                           <p class="mb-0">
+                              <strong>Activité :</strong> {{ activity.title }}
+                           </p>
+                        </div>
+
+                        <!-- Student's work -->
+                        <div class="mb-4">
+                           <h5 class="border-bottom pb-2">
+                              <i class="fas fa-file-alt me-2 text-primary"></i>Travail de l'étudiant
+                           </h5>
+                           <div class="p-3 bg-light rounded" style="max-height: 400px; overflow-y: auto;">
+                              {{ enrollment.work_submission|linebreaks }}
+                           </div>
+                        </div>
+
+                        <!-- Messages -->
+                        {% if messages %}
+                           {% for message in messages %}
+                              <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                 {{ message }}
+                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                              </div>
+                           {% endfor %}
+                        {% endif %}
+
+                        <!-- Correction form -->
+                        <form method="post">
+                           {% csrf_token %}
+                           
+                           <div class="row">
+                              <div class="col-md-8">
+                                 <div class="mb-3">
+                                    <label for="{{ form.work_feedback.id_for_label }}" class="form-label fw-bold">
+                                       <i class="fas fa-comment me-2"></i>{{ form.work_feedback.label }}
+                                    </label>
+                                    {{ form.work_feedback }}
+                                    
+                                    {% if form.work_feedback.errors %}
+                                       <div class="alert alert-danger mt-2">
+                                          {% for error in form.work_feedback.errors %}
+                                             <p class="mb-1"><i class="fas fa-exclamation-triangle me-2"></i>{{ error }}</p>
+                                          {% endfor %}
+                                       </div>
+                                    {% endif %}
+                                    
+                                    <div class="form-text">{{ form.work_feedback.help_text }}</div>
+                                 </div>
+                              </div>
+                              
+                              <div class="col-md-4">
+                                 <div class="mb-3">
+                                    <label for="{{ form.work_score.id_for_label }}" class="form-label fw-bold">
+                                       <i class="fas fa-star me-2"></i>{{ form.work_score.label }}
+                                    </label>
+                                    {{ form.work_score }}
+                                    
+                                    {% if form.work_score.errors %}
+                                       <div class="alert alert-danger mt-2">
+                                          {% for error in form.work_score.errors %}
+                                             <p class="mb-1"><i class="fas fa-exclamation-triangle me-2"></i>{{ error }}</p>
+                                          {% endfor %}
+                                       </div>
+                                    {% endif %}
+                                    
+                                    <div class="form-text">{{ form.work_score.help_text }}</div>
+                                 </div>
+                              </div>
+                           </div>
+                           
+                           <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                              <a href="{% url 'activities:detail' pk=activity.pk %}" class="btn btn-secondary me-md-2">
+                                 <i class="fas fa-arrow-left me-2"></i>Retour à l'activité
+                              </a>
+                              <button type="submit" class="btn btn-success">
+                                 <i class="fas fa-check me-2"></i>Enregistrer la correction
+                              </button>
+                           </div>
+                        </form>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </main>
+
+   <footer>
+      <!-- Votre pied de page existant -->
+   </footer>
+
+   <!-- JavaScript -->
+   <script src="{% static 'js/vendor/jquery.js' %}"></script>
+   <script src="{% static 'js/bootstrap-bundle.js' %}"></script>
+</body>
+</html>

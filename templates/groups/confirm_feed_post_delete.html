@@ -1,0 +1,32 @@
+{% extends 'base_groups.html' %}
+{% block title %}Supprimer la publication - {{ group.name }}{% endblock %}
+{% block content %}
+<section class="breadcrumb__area include-bg pt-60 pb-60" data-background="/assets/img/breadcrumb/breadcrumb-bg-1.jpg">
+  <div class="container">
+    <h3 class="breadcrumb__title">Supprimer la publication</h3>
+  </div>
+  <hr/>
+</section>
+
+<section class="tp-section pt-60 pb-60">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="tp-card p-4 shadow-sm rounded-3">
+          <h4 class="mb-3">Confirmer la suppression</h4>
+          <p>Êtes-vous sûr de vouloir supprimer cette publication ?</p>
+          <div class="mb-3">
+            <strong>Auteur :</strong> {{ post.author.username }}<br>
+            <strong>Contenu :</strong> {{ post.content|truncatechars:100 }}
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <button class="tp-btn tp-btn-danger me-2" type="submit">Supprimer</button>
+            <a href="{% url 'groups:feed' group.pk %}" class="tp-btn tp-btn-3">Annuler</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

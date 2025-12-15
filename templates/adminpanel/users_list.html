@@ -1,0 +1,44 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% block admin_title %}Utilisateurs{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <form class="d-flex" method="get">
+    <input type="text" name="q" value="{{ q }}" class="form-control me-2" placeholder="Rechercher (nom d'utilisateur ou email)">
+    <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+  </form>
+  <a class="btn btn-primary" href="{% url 'adminpanel:users_create' %}">+ Créer</a>
+  </div>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Rôle</th>
+        <th>Superuser</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.role }}</td>
+        <td>{% if u.is_superuser %}✔{% else %}—{% endif %}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'adminpanel:users_edit' u.id %}">Modifier</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'adminpanel:users_delete' u.id %}">Supprimer</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted">Aucun utilisateur</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

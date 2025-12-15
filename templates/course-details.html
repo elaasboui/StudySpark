@@ -1,0 +1,1193 @@
+{% load static %}
+<!doctype html>
+<html class="no-js" lang="zxx">
+
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <title>{{ course.title }} - Détails du Cours</title>
+   <meta name="description" content="">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+   <!-- Place favicon.ico in the root directory -->
+   <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/logo/favicon.png' %}">
+
+   <!-- CSS here  -->
+   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+   <link rel="stylesheet" href="{% static 'css/meanmenu.css' %}">
+   <link rel="stylesheet" href="{% static 'css/animate.css' %}">
+   <link rel="stylesheet" href="{% static 'css/slick.css' %}">
+   <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+   <link rel="stylesheet" href="{% static 'css/nice-select.css' %}">
+   <link rel="stylesheet" href="{% static 'css/font-awesome-pro.css' %}">
+   <link rel="stylesheet" href="{% static 'css/elegent-icons.css' %}">
+   <link rel="stylesheet" href="{% static 'css/spacing.css' %}">
+   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+   <!-- css end  here-->
+</head>
+
+<body data-course-id="{{ course.id }}" data-is-student="{% if user.is_authenticated and user.role == 'student' %}true{% else %}false{% endif %}">
+   <!--[if lte IE 9]>
+      <p class="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
+      <![endif]-->
+
+   <!-- pre loader area start -->
+   <div class="tp-preloader">
+      <div class="tp-preloader__center">
+         <span>
+            <svg width="170" height="132" viewBox="0 0 170 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+               <g clip-path="url(#clip0_6_12)">
+               <path d="M113.978 61.1738L55.4552 2.8186C52.8594 0.230266 48.7298 0.230266 46.252 2.8186L1.88784 46.4673C-0.707934 49.0557 -0.707934 53.1735 1.88784 55.6441L14.5127 68.2329L66.9002 120.353L113.86 75.7626C118.108 71.8801 118.108 65.2916 113.978 61.1738Z" fill="black"/>
+               <path d="M167.781 51.5263L90.2621 129.059C86.1325 133.177 79.6431 133.177 75.5134 129.059L31.6212 85.2923C35.7509 89.4101 42.2403 89.4101 46.37 85.2923L123.889 7.75996C126.485 5.17163 130.615 5.17163 133.092 7.75996L167.663 42.2319C170.377 44.8202 170.377 48.938 167.781 51.5263Z" fill="#5392FB"/>
+               <path d="M74.9235 35.0551C76.6933 36.8199 78.4632 38.467 79.9971 39.8788C82.1209 41.6436 82.2389 44.8202 80.233 46.8203L48.8478 78.1156C44.1282 82.8217 36.4588 82.8217 31.7392 78.1156C27.0197 73.4095 27.0197 65.7622 31.7392 61.0561L63.1245 29.7608C65.1303 27.7607 68.3161 27.8784 70.0859 29.9961C71.5018 31.5256 73.1536 33.2904 74.9235 35.0551Z" fill="currentColor" class="path-yellow"/>
+               </g>
+               <defs>
+               <clipPath id="clip0_6_12">
+               <rect width="169.787" height="131.064" fill="white" transform="translate(0 0.936172)"/>
+               </clipPath>
+               </defs>
+               </svg>
+               
+         </span>
+      </div>
+   </div>
+   <!-- pre loader area end -->
+
+    <!-- back to top start -->
+    <button class="tp-backtotop">
+      <span><i class="fal fa-angle-double-up"></i></span>
+   </button>
+   <!-- back to top end -->
+ 
+
+   <!-- header area start -->
+     <header>
+         <div class="tp-header__area tp-header__transparent">
+            <div class="tp-header__main" id="header-sticky">
+               <div class="container">
+                  <div class="row align-items-center">
+                     <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-6">
+                        <div class="logo has-border">
+                           <a href="{% url 'home' %}">
+                              <img src="{% static 'img/logo/image.png' %}" alt="logo" style="width:190px; height:85px;">
+                           </a>
+                        </div>
+                     </div>
+                     <div class="col-xxl-6 col-xl-6 col-lg-7 d-none d-lg-block">
+                        <div class="main-menu">
+                           <nav id="mobile-menu">
+                              <ul>
+                                 <li >
+                                    <a href="index.html">Home</a>
+                                    
+                                    
+                                 
+                                 </li>
+                                 <li>
+                                    <a href="about-us.html">About</a>
+                                 </li>
+                                 <li>
+                                    <a href="{% url 'groups:list' %}">groups</a>
+                                 </li>
+                                 <li class="has-dropdown">
+                                    <a href="course.html">Courses</a>
+                                    <ul class="submenu">
+                                       <li><a href="course-list.html">Courses List</a></li>
+                                       <li><a href="course.html">Courses Grid</a></li>
+                                       <li><a href="course-details.html">Course Details</a></li>
+                                       <li><a href="cart.html">Cart</a></li>
+                                       <li><a href="checkout.html">Checkout</a></li>
+                                    </ul>
+                                 </li>
+                                 <li class="has-dropdown">
+                                    <a href="#">Pages</a>
+                                    <ul class="submenu">
+                                       <li><a href="event.html">Events</a></li>
+                                       <li><a href="event-details.html">Event Details</a></li>
+                                       <li><a href="instructor.html">Instructor V1</a></li>
+                                       <li><a href="instructor-2.html">Instructor V2</a></li>
+                                       <li><a href="instructor-details.html">Instructor Details</a></li>
+                                       <li><a href="wishlist.html">Wishlist</a></li>
+                                       {% if request.user.is_authenticated %}
+                                       <li><a href="blog.html">View profil</a></li>
+                                       <li><a href="/auth/logout/">Logout</a></li>
+                                       {% else %}
+                                       <li><a href="/signin/">Sign In</a></li>
+                                       <li><a href="/signup/">Sign Up</a></li>
+                                       {% endif %}
+                                       <li><a href="faq.html">Faq</a></li>
+                                       <li><a href="404.html">404</a></li>
+                                    </ul>
+                                 </li>
+                                 <li>
+                                    <a href="event.html">Events</a>
+                                 </li>
+
+                                  <li>
+                                  <a href="{% url 'activities:list' %}">Activities</a>
+                                 </li>
+                              
+                           
+                              </ul>
+                           </nav>
+                        </div>
+                     </div>
+                     <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6 col-6">
+                        <div class="tp-header__main-right d-flex justify-content-end align-items-center pl-30">
+                           <div class="header-acttion-btns d-flex align-items-center d-none d-md-flex">
+                              {% if user.is_authenticated %}
+                              <a href="{% url 'profile' %}" class="user-icon mr-3">
+                                 <i class="fa fa-user" style="color: aliceblue; font-size: 24px;"></i>
+                              </a>
+                              <a href="{% url 'logout' %}" class="tp-btn br-0">
+                                 <span>Logout</span>
+                                 <div class="transition"></div>
+                              </a>
+                              {% else %}
+                              <a href="tel:+(443)003030266" class="tp-phone-btn d-none d-xl-block mr-3">
+                                 <i class="fa-thin fa-phone"></i>+(443)00 303 0266 <span></span>
+                              </a>
+                              <a href="{% url 'signin' %}" class="tp-btn br-0">
+                                 <span>Sign In <i class="fa-regular fa-arrow-right"></i></span>
+                                 <div class="transition"></div>
+                              </a>
+                              {% endif %}
+                           </div>
+                           <div class="tp-header__hamburger ml-50 d-lg-none">
+                              <button class="hamburger-btn offcanvas-open-btn">
+                                 <span></span>
+                                 <span></span>
+                                 <span></span>
+                              </button>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </header>
+      
+   <!-- header area end -->
+
+   <!-- offcanvas area start -->
+   <div class="offcanvas__area" >
+      <div class="offcanvas__wrapper">
+         <div class="offcanvas__content">
+            <div class="offcanvas__close text-end">
+               <button class="offcanvas__close-btn offcanvas-close-btn">
+                  <i class="fal fa-times"></i>
+               </button>
+            </div>
+            <div class="offcanvas__top mb-40">
+               <div class="offcanvas__subtitle">
+                  <span class="text-white d-inline-block mb-25 d-none d-lg-block">ELEVATE YOUR BUSINESS WITH</span>
+               </div>
+               <div class="offcanvas__logo mb-40">
+                  <a href="index.html">
+                     <img src="{% static 'img/logo/logo.png' %}" alt="logo">
+                  </a>
+               </div>
+               <div class="offcanvas-info d-none d-lg-block">
+                  <p>Limitless customization options & Elementor compatibility let anyone create a beautiful website
+                     with Valiance. </p>
+               </div>
+               <div class="offcanvas__btn d-none d-lg-block">
+                  <a href="contact.html" class="tp-btn">Contact us <span></span></a>
+               </div>
+            </div>
+            <div class="mobile-menu fix mb-40"></div>
+
+
+            <div class="offcamvas__bottom">
+               <div class="offcanvas__cta mt-30 mb-20">
+                  <h3 class="offcanvas__cta-title">Contact info</h3>
+                  <span>27 Division St, New York,</span>
+                  <span>+154 4808 84082 4830</span>
+                  <span>support@noxia.com</span>
+                  <span>Office Hours: 8AM - 5PM</span>
+                  <span>Sunday - Wekend Day</span>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div class="body-overlay"></div>
+   <!-- offcanvas area end -->
+
+   <main>
+
+      <!-- breadcrumb area start -->
+      <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay"
+         data-background="{% static 'img/breadcrumb/breadcrumb-bg.jpg' %}">
+         <div class="container">
+            <div class="row">
+               <div class="col-xxl-12">
+                  <div class="breadcrumb__content p-relative z-index-1">
+                     <h3 class="breadcrumb__title">Courses Details</h3>
+                     <div class="breadcrumb__list">
+                        <span><a href="{% url 'home' %}">Home</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span>Courses Details</span>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <!-- breadcrumb area end -->
+        <div class="course-details pt-60">
+            <div class="container">
+                <div class="course-details__header">
+                    <div class="row">
+                        <div class="col-lg-8">
+                                <div class="page__title-content mb-25">
+                                    <span class="page__title-pre">{{ course.get_category_display_name }}</span>
+                                    <h1 class="page__title">{{ course.title }}</h1>
+                                </div>
+                                <div class="course-details__meta d-sm-flex">
+                                    <div class="course__teacher-3 d-flex align-items-center mr-70 mb-30">
+                                        <div class="course__teacher-thumb-3 mr-15">
+                                            {% if course.teacher.profile.image %}
+                                                <img src="{{ course.teacher.profile.image.url }}" alt="{{ course.instructor }}">
+                                            {% else %}
+                                                <img src="{% static 'img/testimonial/avata-lg-2.png' %}" alt="{{ course.instructor }}">
+                                            {% endif %}
+                                        </div>
+                                        <div class="course__teacher-info-3">
+                                            <h5>Enseignant</h5>
+                                            <p><a href="#">{{ course.instructor }}</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="course__update mr-80 mb-30">
+                                        <h5>Dernière mise à jour:</h5>
+                                        <p>{{ course.updated_at|date:"F j, Y" }}</p>
+                                    </div>
+                                    <div class="course__rating-2 mb-30">
+                                        <h5>Note:</h5>
+                                        <div class="course__rating-inner d-flex align-items-center">
+                                            <p>
+                                                {% with ''|center:5 as range %}
+                                                {% for _ in range %}
+                                                    {% if forloop.counter <= course.rating %}
+                                                        <i class="icon_star"></i>
+                                                    {% else %}
+                                                        <i class="icon_star empty"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                                {% endwith %}
+                                                {{ course.rating }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="course-details__content">
+                                    <div class="course__img w-img mb-30">
+                                        {% if course.image %}
+                                            <img src="{{ course.image.url }}" alt="{{ course.title }}">
+                                        {% else %}
+                                            <img src="{% static 'img/courses/course-page.jpg' %}" alt="{{ course.title }}">
+                                        {% endif %}
+                                    </div>
+                                    <div class="course__tab-2 mb-45">
+                                        <ul class="nav nav-tabs" id="courseTab" role="tablist">
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab" aria-controls="description" aria-selected="true">
+                                                    <i class="icon_ribbon_alt"></i> <span>Description</span>
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="curriculum-tab" data-bs-toggle="tab" data-bs-target="#curriculum" type="button" role="tab" aria-controls="curriculum" aria-selected="false">
+                                                    <i class="icon_book_alt"></i> <span>Curriculum</span>
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="review-tab" data-bs-toggle="tab" data-bs-target="#review" type="button" role="tab" aria-controls="review" aria-selected="false">
+                                                    <i class="icon_star_alt"></i> <span>Avis</span>
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="course__tab-content mb-95">
+                                    <div class="tab-content" id="courseTabContent">
+                                        <!-- Tab Description -->
+                                        <div class="tab-pane fade active show" id="description" role="tabpanel" aria-labelledby="description-tab">
+                                            <div class="course__description">
+                                                <h3>Aperçu du Cours</h3>
+                                                <!-- Language Selector -->
+                                                <div class="language-selector mb-3">
+                                                    <label for="language-select" class="form-label">Traduire la description :</label>
+                                                    <select id="language-select" class="form-select" style="max-width: 200px;">
+                                                         <option value="fr">Français (Original)</option>
+                                                         <option value="en">English</option>
+                                                        <option value="es">Español</option>
+                                                        <option value="de">Deutsch</option>
+                                                        <option value="it">Italiano</option>
+                                                        <option value="pt">Português</option>
+                                                        <option value="ar">العربية</option>
+                                                        <option value="zh-cn">中文</option>
+                                                        <option value="ja">日本語</option>
+                                                        <option value="ko">한국어</option>
+                                                    </select>
+                                                </div>
+                                                <p id="course-description">{{ course.description|linebreaks }}</p>
+
+                                                <div class="course__tag-2 mb-35 mt-35">
+                                                    <i class="fal fa-tag"></i>
+                                                    <a href="#">{{ course.get_category_display_name }},</a>
+                                                    <a href="#">Online Learning,</a>
+                                                    <a href="#">Education</a>
+                                                </div>
+                                                <div class="course__description-list mb-45">
+                                                    <h4>Public Cible</h4>
+                                                    <ul>
+                                                        <li><i class="icon_check"></i> Débutants en programmation</li>
+                                                        <li><i class="icon_check"></i> Développeurs souhaitant se perfectionner</li>
+                                                        <li><i class="icon_check"></i> Étudiants en informatique</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Tab Curriculum -->
+                                        <div class="tab-pane fade" id="curriculum" role="tabpanel" aria-labelledby="curriculum-tab">
+                                            <div class="course__curriculum">
+                                                <div class="accordion" id="course__accordion">
+                                                    <div class="accordion-item mb-50">
+                                                        <h2 class="accordion-header" id="week-01">
+                                                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#week-01-content" aria-expanded="true" aria-controls="week-01-content">
+                                                                Semaine 01 - Introduction
+                                                            </button>
+                                                        </h2>
+                                                        <div id="week-01-content" class="accordion-collapse collapse show" aria-labelledby="week-01" data-bs-parent="#course__accordion">
+                                                            <div class="accordion-body">
+                                                                <div class="course__curriculum-content d-sm-flex justify-content-between align-items-center">
+                                                                    <div class="course__curriculum-info">
+                                                                        <svg class="document" viewBox="0 0 24 24">
+                                                                            <path class="st0" d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z"></path>
+                                                                            <polyline class="st0" points="14,2 14,8 20,8 "></polyline>
+                                                                            <line class="st0" x1="16" y1="13" x2="8" y2="13"></line>
+                                                                            <line class="st0" x1="16" y1="17" x2="8" y2="17"></line>
+                                                                            <polyline class="st0" points="10,9 9,9 8,9 "></polyline>
+                                                                        </svg>
+                                                                        <h3><span>Lecture:</span> Introduction à {{ course.title }}</h3>
+                                                                    </div>
+                                                                    <div class="course__curriculum-meta">
+                                                                        <span class="time"><i class="icon_clock_alt"></i> 20 minutes</span>
+                                                                        <span class="question">3 questions</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    {% if course.pdf %}
+                                                    <div class="accordion-item mb-50">
+                                                        <h2 class="accordion-header" id="pdf-section">
+                                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pdf-content" aria-expanded="false" aria-controls="pdf-content">
+                                                                Document PDF du Cours
+                                                            </button>
+                                                        </h2>
+                                                        <div id="pdf-content" class="accordion-collapse collapse" aria-labelledby="pdf-section" data-bs-parent="#course__accordion">
+                                                            <div class="accordion-body">
+                                                                <div class="pdf-viewer">
+                                                                    <embed src="{{ course.pdf.url }}" width="100%" height="600px" type="application/pdf">
+                                                                </div>
+                                                                <div class="mt-3">
+                                                                    <a href="{% url 'download_pdf' course.id %}" class="tp-btn" target="_blank">
+                                                                        <span>Télécharger le PDF <i class="fa-regular fa-download"></i></span>
+                                                                        <div class="transition"></div>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Tab Avis -->
+<div class="tab-pane fade" id="review" role="tabpanel" aria-labelledby="review-tab">
+    <div class="course__review">
+        <h3>Avis des Étudiants</h3>
+        <p>Découvrez ce que pensent les étudiants de ce cours.</p>
+
+        <div class="course__review-rating mb-50">
+            <div class="row g-0">
+                <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-4">
+                    <div class="course__review-rating-info grey-bg text-center">
+                        <h5>{{ course.rating|floatformat:1 }}</h5>
+                        <ul>
+                            {% for i in "12345" %}
+                                {% if i|add:0 <= course.rating %}
+                                    <li><a href="#"><i class="icon_star"></i></a></li>
+                                {% else %}
+                                    <li><a href="#"><i class="icon_star empty"></i></a></li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                        <p>Basé sur {{ course.reviews.count }} avis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section des réactions Like/Dislike -->
+        <div class="course__reactions mb-40">
+            <h4>Ce cours vous plaît-il ?</h4>
+            <div class="reactions-container d-flex align-items-center gap-4">
+                <button class="reaction-btn like-btn d-flex align-items-center gap-2" 
+                        data-course-id="{{ course.id }}" 
+                        id="like-btn">
+                    <span class="emoji">👍</span>
+                    <span class="count" id="like-count">{{ course.likes }}</span>
+                </button>
+                <button class="reaction-btn dislike-btn d-flex align-items-center gap-2" 
+                        data-course-id="{{ course.id }}"
+                        id="dislike-btn">
+                    <span class="emoji">👎</span>
+                    <span class="count" id="dislike-count">{{ course.dislikes }}</span>
+                </button>
+            </div>
+            {% if not user.is_authenticated %}
+            <p class="text-muted small mt-2">Connectez-vous pour réagir</p>
+            {% elif user.role != 'student' %}
+            <p class="text-muted small mt-2">Seuls les étudiants peuvent réagir</p>
+            {% endif %}
+        </div>
+
+        <!-- Liste des avis existants -->
+        <div class="course__reviews-list mb-40">
+            <h4>Commentaires des étudiants ({{ course.reviews.count }})</h4>
+            <div id="reviews-container" class="mt-3">
+                <!-- Les avis seront chargés ici dynamiquement -->
+                <div class="text-center">
+                    <p>Chargement des avis...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire pour ajouter un avis -->
+        {% if user.is_authenticated and user.role == 'student' %}
+        <div class="course__add-review mt-50">
+            <h4>Donnez votre avis</h4>
+            <form id="review-form" method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-12">
+                        <div class="course__review-input mb-20">
+                            <label for="comment" class="form-label">Votre commentaire *</label>
+                            <textarea name="comment" id="comment" 
+                                    placeholder="Partagez votre expérience avec ce cours..." 
+                                    rows="5" class="form-control" required></textarea>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="course__review-rating-input mb-20">
+                            <label class="form-label">Note *</label>
+                            <div class="rating-stars">
+                                {% for i in "54321" %}
+                                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}">
+                                <label for="star{{ i }}"><i class="icon_star"></i></label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="tp-btn">
+                            <span>Publier l'avis</span>
+                            <div class="transition"></div>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% elif not user.is_authenticated %}
+        <div class="alert alert-info mt-4">
+            <p>Veuillez <a href="{% url 'signin' %}">vous connecter</a> en tant qu'étudiant pour laisser un avis.</p>
+        </div>
+        {% elif user.role != 'student' %}
+        <div class="alert alert-info mt-4">
+            <p>Seuls les étudiants peuvent laisser des avis sur les cours.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+                            <!-- Sidebar -->
+                            <div class="col-xxl-4 col-xl-4 col-lg-4">
+                                <div class="course__sidebar pl-70 p-relative">
+                                    <div class="course__sidebar-widget-2 white-bg mb-20">
+                                        <div class="course__video">
+                                            <div class="course__video-thumb w-img mb-25">
+                                                {% if course.image %}
+                                                    <img src="{{ course.image.url }}" alt="{{ course.title }}">
+                                                {% else %}
+                                                    <img src="{% static 'img/courses/courses-5.jpg' %}" alt="{{ course.title }}">
+                                                {% endif %}
+                                            </div>
+                                            <div class="course__video-meta mb-25 d-flex align-items-center justify-content-between">
+                                                <div class="course__video-price">
+                                                    <h5>${{ course.price }}<span>.00</span></h5>
+                                                </div>
+                                            </div>
+                                            <div class="course__video-content mb-35">
+                                                <ul>
+                                                    <li class="d-flex align-items-center">
+                                                        <div class="course__video-icon">
+                                                            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 16 16" style="enable-background:new 0 0 16 16;" xml:space="preserve">
+                                                                <path class="st0" d="M2,6l6-4.7L14,6v7.3c0,0.7-0.6,1.3-1.3,1.3H3.3c-0.7,0-1.3-0.6-1.3-1.3V6z"/>
+                                                                <polyline class="st0" points="6,14.7 6,8 10,8 10,14.7 "/>
+                                                            </svg>
+                                                        </div>
+                                                        <div class="course__video-info">
+                                                            <h5><span>Instructeur :</span> {{ course.instructor }}</h5>
+                                                        </div>
+                                                    </li>
+                                                    <li class="d-flex align-items-center">
+                                                        <div class="course__video-icon">
+                                                            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 24 24" style="enable-background:new 0 0 24 24;" xml:space="preserve">
+                                                                <path class="st0" d="M4,19.5C4,18.1,5.1,17,6.5,17H20"/>
+                                                                <path class="st0" d="M6.5,2H20v20H6.5C5.1,22,4,20.9,4,19.5v-15C4,3.1,5.1,2,6.5,2z"/>
+                                                            </svg>
+                                                        </div>
+                                                        <div class="course__video-info">
+                                                            <h5><span>Catégorie :</span> {{ course.get_category_display_name }}</h5>
+                                                        </div>
+                                                    </li>
+                                                    <li class="d-flex align-items-center">
+                                                        <div class="course__video-icon">
+                                                            <svg>
+                                                                <path class="st0" d="M13.3,14v-1.3c0-1.5-1.2-2.7-2.7-2.7H5.3c-1.5,0-2.7,1.2-2.7,2.7V14"/>
+                                                                <circle class="st0" cx="8" cy="4.7" r="2.7"/>
+                                                            </svg>
+                                                        </div>
+                                                        <div class="course__video-info">
+                                                            <h5><span>Étudiants :</span> {{ course.students }} étudiants</h5>
+                                                        </div>
+                                                    </li>
+                                                    <li class="d-flex align-items-center">
+                                                        <div class="course__video-icon">
+                                                            <svg>
+                                                                <circle class="st0" cx="8" cy="8" r="6.7"/>
+                                                                <line class="st0" x1="1.3" y1="8" x2="14.7" y2="8"/>
+                                                                <path class="st0" d="M8,1.3c1.7,1.8,2.6,4.2,2.7,6.7c-0.1,2.5-1,4.8-2.7,6.7C6.3,12.8,5.4,10.5,5.3,8C5.4,5.5,6.3,3.2,8,1.3z"/>
+                                                            </svg>
+                                                        </div>
+                                                        <div class="course__video-info">
+                                                            <h5><span>Langue :</span> Français</h5>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="course__enroll-btn p-relative z-index-1">
+                                                {% if request.user.is_authenticated and request.user == course.teacher %}
+                                                <div class="d-flex gap-2 mb-3">
+                                                    <a href="{% url 'course_update' course.id %}" class="tp-btn w-50">
+                                                        <span>Modifier <i class="fa-regular fa-edit"></i></span>
+                                                        <div class="transition"></div>
+                                                    </a>
+                                                    <a href="{% url 'course_delete' course.id %}" class="tp-btn w-50" style="background-color: #dc3545;">
+                                                        <span>Supprimer <i class="fa-regular fa-trash"></i></span>
+                                                        <div class="transition"></div>
+                                                    </a>
+                                                </div>
+                                                {% endif %}
+
+                                                {% if course.pdf %}
+                                                <a href="{% url 'download_pdf' course.id %}" class="tp-btn w-100" target="_blank">
+                                                    <span>Télécharger le PDF <i class="fa-regular fa-download"></i></span>
+                                                    <div class="transition"></div>
+                                                </a>
+                                                {% endif %}
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Cours similaires -->
+                                    <div class="course__sidebar-widget-2 white-bg mb-20">
+                                        <div class="course__sidebar-course">
+                                            <h3 class="course__sidebar-title">Cours similaires</h3>
+                                            <ul>
+                                                {% for related_course in related_courses %}
+                                                <li>
+                                                    <div class="course__sm d-flex align-items-center mb-30">
+                                                        <div class="course__sm-thumb mr-20">
+                                                            <a href="{% url 'course_detail' related_course.id %}">
+                                                                {% if related_course.image %}
+                                                                    <img src="{{ related_course.image.url }}" alt="{{ related_course.title }}">
+                                                                {% else %}
+                                                                    <img src="{% static 'img/courses/courses-1.jpg' %}" alt="{{ related_course.title }}">
+                                                                {% endif %}
+                                                            </a>
+                                                        </div>
+                                                        <div class="course__sm-content">
+                                                            <div class="course__sm-rating">
+                                                                <ul>
+                                                                    {% for _ in ''|center:5 %}
+                                                                        <li><a href="#"><i class="icon_star"></i></a></li>
+                                                                    {% endfor %}
+                                                                </ul>
+                                                            </div>
+                                                            <h5><a href="{% url 'course_detail' related_course.id %}">{{ related_course.title }}</a></h5>
+                                                            <div class="course__sm-price">
+                                                                <span>${{ related_course.price }}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                                {% empty %}
+                                                <li>
+                                                    <div class="course__sm d-flex align-items-center mb-30">
+                                                        <div class="course__sm-content">
+                                                            <p>Aucun cours similaire pour le moment.</p>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+ 
+ 
+    <!-- footer area start -->
+  <footer>
+      <div class="footer__area blue-bg">
+         <div class="container">
+            <div class="footer__top ">
+               <div class="row">
+                  <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6">
+                     <div class="footer__widget mb-50 footer-col-1">
+                        <div class="footer__widget-logo mb-30">
+                          <a href="index.html"><img src="assets/img/logo/image.png" alt=""></a>
+                        </div>
+                        <div class="footer__widget-content">
+                           <p>Aut cum mollitia reprehenderit.
+                              Eos cumque dicta adipisci amet
+                              architecto culpa.</p>
+                           <div class="footer__social">
+                              <span><a href="#"><i class="fab fa-facebook-f"></i></a></span>
+                              <span><a href="#" class="yt"><i class="fab fa-youtube"></i></a></span>
+                              <span><a href="#" class="tw"><i class="fab fa-twitter"></i></a></span>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-xxl-2 col-xl-2 col-lg-3 col-6">
+                     <div class="footer__widget mb-50 footer-col-2">
+                        <h3 class="footer__widget-title">Information</h3>
+                        <div class="footer__widget-content">
+                           <ul>
+                              <li><a href="#">About Us</a></li>
+                              <li><a href="#">Careers</a></li>
+                              <li><a href="#">Customer</a></li>
+                              <li><a href="#">Privacy</a></li>
+                              <li><a href="#">Service</a></li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-xxl-3 col-xl-3 col-lg-3 col-6">
+                     <div class="footer__widget mb-50 footer-col-3">
+                        <h3 class="footer__widget-title">Courses</h3>
+                        <div class="footer__widget-content">
+                           <ul>
+                              <li><a href="#">Masters Degree</a></li>
+                              <li><a href="#">Post GraduateU</a></li>
+                              <li><a href="#">Ndergraduate</a></li>
+                              <li><a href="#">Engineering</a></li>
+                              <li><a href="#">Ph.D Degree</a></li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div>
+
+                  <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6">
+                     <div class="footer__widget mb-50 footer-col-4">
+                        <h3 class="footer__widget-title">Sign Up for Our Newsletter</h3>
+                        <div class="footer__widget-content">
+                           <div class="footer__subscribe">
+                              <p>Receive weekly newsletter with educational,
+                                 popular books and much more!</p>
+                              <form action="#">
+                                 <div class="footer__subscribe-box">
+                                    <div class="footer__subscribe-input">
+                                       <input type="email" placeholder="Email address">
+                                    </div>
+                                    <button class="footer-sub-btn" type="submit">Subscribe</button>
+                                 </div>
+                              </form>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="footer__bottom">
+               <div class="row">
+                  <div class="col-12">
+                     <div class="footer__copyright text-center">
+                        <p> © 2022 STUDYSPARK, All Rights Reserved. Design By <a href="https://themeforest.net/user/theme_pure/portfolio" target="_blank">Theme Pure</a></p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </footer>
+   <!-- footer area end -->
+
+
+   <!-- Custom CSS for reactions and reviews -->
+   <style>
+   .course__reactions {
+       border: 1px solid #e9ecef;
+       border-radius: 8px;
+       padding: 20px;
+       background: #f8f9fa;
+   }
+
+   .reactions-container {
+       gap: 20px !important;
+   }
+
+   .reaction-btn {
+       border: 2px solid #dee2e6;
+       background: white;
+       border-radius: 50px;
+       padding: 10px 20px;
+       font-size: 16px;
+       font-weight: 500;
+       cursor: pointer;
+       transition: all 0.3s ease;
+       min-width: 80px;
+       justify-content: center;
+   }
+
+   .reaction-btn:hover {
+       border-color: #007bff;
+       background: #f8f9fa;
+       transform: translateY(-2px);
+   }
+
+   .reaction-btn.active {
+       border-color: #007bff;
+       background: #007bff;
+       color: white;
+   }
+
+   .reaction-btn.active .emoji {
+       transform: scale(1.2);
+   }
+
+   .reaction-btn .emoji {
+       font-size: 20px;
+       transition: transform 0.3s ease;
+   }
+
+   .reaction-btn .count {
+       font-weight: bold;
+       margin-left: 5px;
+   }
+
+   .rating-stars {
+       display: flex;
+       gap: 5px;
+       direction: rtl;
+   }
+
+   .rating-stars input[type="radio"] {
+       display: none;
+   }
+
+   .rating-stars label {
+       font-size: 25px;
+       color: #ddd;
+       cursor: pointer;
+       transition: color 0.3s ease;
+   }
+
+   .rating-stars input[type="radio"]:checked ~ label,
+   .rating-stars label:hover,
+   .rating-stars label:hover ~ label {
+       color: #ffc107;
+   }
+
+   .review-item {
+       border: 1px solid #e9ecef;
+       border-radius: 8px;
+       padding: 15px;
+       margin-bottom: 15px;
+       background: white;
+   }
+
+   .review-header {
+       display: flex;
+       justify-content: space-between;
+       align-items: center;
+       margin-bottom: 10px;
+   }
+
+   .review-author {
+       font-weight: bold;
+       color: #007bff;
+   }
+
+   .review-date {
+       font-size: 0.9em;
+       color: #6c757d;
+   }
+
+   .review-rating {
+       color: #ffc107;
+       font-size: 18px;
+       margin-bottom: 10px;
+   }
+
+   .review-comment {
+       line-height: 1.5;
+   }
+
+   .no-reviews {
+       text-align: center;
+       padding: 40px 20px;
+       color: #6c757d;
+   }
+
+   .no-reviews i {
+       font-size: 48px;
+       margin-bottom: 15px;
+       display: block;
+   }
+
+   .course__add-review {
+       border: 1px solid #e9ecef;
+       border-radius: 8px;
+       padding: 20px;
+       background: #f8f9fa;
+   }
+
+   .course__review-rating-input {
+       margin-bottom: 20px;
+   }
+
+   .course__review-rating-input label {
+       display: block;
+       margin-bottom: 10px;
+       font-weight: 500;
+   }
+   </style>
+
+   <!-- JS here -->
+   <script src="{% static 'js/vendor/jquery.js' %}"></script>
+   <script src="{% static 'js/vendor/waypoints.js' %}"></script>
+   <script src="{% static 'js/bootstrap-bundle.js' %}"></script>
+   <script src="{% static 'js/meanmenu.js' %}"></script>
+   <script src="{% static 'js/slick.js' %}"></script>
+   <script src="{% static 'js/magnific-popup.js' %}"></script>
+   <script src="{% static 'js/parallax.js' %}"></script>
+   <script src="{% static 'js/nice-select.js' %}"></script>
+   <script src="{% static 'js/counterup.js' %}"></script>
+   <script src="{% static 'js/wow.js' %}"></script>
+   <script src="{% static 'js/isotope-pkgd.js' %}"></script>
+   <script src="{% static 'js/imagesloaded-pkgd.js' %}"></script>
+   <script src="{% static 'js/ajax-form.js' %}"></script>
+   <script src="{% static 'js/countdown.js' %}"></script>
+   <script src="{% static 'js/main.js' %}"></script>
+
+   <!-- Translation Script -->
+   <script>
+   const translateUrl = '/courses/translate-description/';
+
+   document.addEventListener('DOMContentLoaded', function() {
+       const languageSelect = document.getElementById('language-select');
+       const descriptionElement = document.getElementById('course-description');
+       const originalDescription = descriptionElement.innerHTML;
+
+       if (languageSelect) {
+           languageSelect.addEventListener('change', function() {
+               const selectedLang = this.value;
+
+               // Réinitialiser à l'original si français
+               if (selectedLang === 'fr') {
+                   descriptionElement.innerHTML = originalDescription;
+                   return;
+               }
+
+               // Afficher le chargement
+               descriptionElement.innerHTML = '<em>Traduction en cours...</em>';
+
+               // Nettoyer le texte (supprimer les <br> et HTML)
+               const textToTranslate = originalDescription
+                   .replace(/<br\s*\/?>/gi, '\n')
+                   .replace(/<\/?[^>]+(>|$)/g, '')
+                   .trim();
+
+               // Envoi de la requête
+               fetch(translateUrl, {
+                   method: 'POST',
+                   headers: {
+                       'Content-Type': 'application/x-www-form-urlencoded',
+                       'X-Requested-With': 'XMLHttpRequest'
+                   },
+                   body: new URLSearchParams({
+                       'description': textToTranslate,
+                       'target_lang': selectedLang
+                   })
+               })
+               .then(response => {
+                   if (!response.ok) {
+                       throw new Error(`HTTP ${response.status}`);
+                   }
+                   return response.json();
+               })
+               .then(data => {
+                   if (data.translated_description) {
+                       // Réinjecter avec sauts de ligne
+                       const translated = data.translated_description
+                           .replace(/\n/g, '<br>')
+                           .trim();
+                       descriptionElement.innerHTML = translated;
+                   } else {
+                       descriptionElement.innerHTML = '<em>Traduction indisponible.</em>';
+                   }
+               })
+               .catch(error => {
+                   console.error('Erreur de traduction:', error);
+                   descriptionElement.innerHTML = '<em>Erreur de traduction. Veuillez réessayer.</em>';
+               });
+           });
+       }
+   });
+   </script>
+
+   <!-- Reactions and Reviews Script -->
+   <script>
+   document.addEventListener('DOMContentLoaded', function() {
+       const body = document.body;
+       const courseId = body.dataset.courseId;
+       const isStudent = body.dataset.isStudent === 'true';
+       const likeBtn = document.getElementById('like-btn');
+       const dislikeBtn = document.getElementById('dislike-btn');
+       const reviewForm = document.getElementById('review-form');
+       const reviewsContainer = document.getElementById('reviews-container');
+
+       // Fonction utilitaire pour récupérer le token CSRF
+       function getCookie(name) {
+           let cookieValue = null;
+           if (document.cookie && document.cookie !== '') {
+               const cookies = document.cookie.split(';');
+               for (let i = 0; i < cookies.length; i++) {
+                   const cookie = cookies[i].trim();
+                   if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                       cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                       break;
+                   }
+               }
+           }
+           return cookieValue;
+       }
+
+       // Charger les réactions de l'utilisateur
+       function loadUserReaction() {
+           if (isStudent) {
+               fetch(`/courses/${courseId}/user-reaction/`)
+                   .then(response => response.json())
+                   .then(data => {
+                       updateReactionButtons(data);
+                   })
+                   .catch(error => console.error('Erreur:', error));
+           }
+       }
+
+       // Mettre à jour l'apparence des boutons de réaction
+       function updateReactionButtons(data) {
+           if (data.liked) {
+               likeBtn.classList.add('active');
+               dislikeBtn.classList.remove('active');
+           } else if (data.disliked) {
+               dislikeBtn.classList.add('active');
+               likeBtn.classList.remove('active');
+           } else {
+               likeBtn.classList.remove('active');
+               dislikeBtn.classList.remove('active');
+           }
+
+           document.getElementById('like-count').textContent = data.likes;
+           document.getElementById('dislike-count').textContent = data.dislikes;
+       }
+
+       // Gestion des likes
+       if (likeBtn) {
+           likeBtn.addEventListener('click', function() {
+               if (isStudent) {
+                   fetch(`/courses/${courseId}/like/`, {
+                       method: 'POST',
+                       headers: {
+                           'X-CSRFToken': getCookie('csrftoken'),
+                           'Content-Type': 'application/x-www-form-urlencoded',
+                       },
+                   })
+                   .then(response => response.json())
+                   .then(data => {
+                       if (data.error) {
+                           alert(data.error);
+                       } else {
+                           updateReactionButtons(data);
+                       }
+                   })
+                   .catch(error => {
+                       console.error('Erreur:', error);
+                       alert('Une erreur est survenue');
+                   });
+               } else {
+                   alert('Seuls les étudiants connectés peuvent liker les cours');
+               }
+           });
+       }
+
+       // Gestion des dislikes
+       if (dislikeBtn) {
+           dislikeBtn.addEventListener('click', function() {
+               if (isStudent) {
+                   fetch(`/courses/${courseId}/dislike/`, {
+                       method: 'POST',
+                       headers: {
+                           'X-CSRFToken': getCookie('csrftoken'),
+                           'Content-Type': 'application/x-www-form-urlencoded',
+                       },
+                   })
+                   .then(response => response.json())
+                   .then(data => {
+                       if (data.error) {
+                           alert(data.error);
+                       } else {
+                           updateReactionButtons(data);
+                       }
+                   })
+                   .catch(error => {
+                       console.error('Erreur:', error);
+                       alert('Une erreur est survenue');
+                   });
+               } else {
+                   alert('Seuls les étudiants connectés peuvent disliker les cours');
+               }
+           });
+       }
+
+       // Charger les avis
+       function loadReviews() {
+           fetch(`/courses/${courseId}/reviews/`)
+               .then(response => response.json())
+               .then(data => {
+                   displayReviews(data.reviews);
+               })
+               .catch(error => {
+                   console.error('Erreur:', error);
+                   reviewsContainer.innerHTML = '<div class="alert alert-danger">Erreur lors du chargement des avis</div>';
+               });
+       }
+
+       // Afficher les avis
+       function displayReviews(reviews) {
+           if (reviews.length === 0) {
+               reviewsContainer.innerHTML = `
+                   <div class="no-reviews">
+                       <i class="icon_star_alt"></i>
+                       <p>Aucun avis pour le moment.<br>Soyez le premier à donner votre avis !</p>
+                   </div>
+               `;
+               return;
+           }
+
+           let html = '';
+           reviews.forEach(review => {
+               const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+               html += `
+                   <div class="review-item">
+                       <div class="review-header">
+                           <div class="review-author">${review.user}</div>
+                           <div class="review-date">${review.created_at}</div>
+                       </div>
+                       <div class="review-rating mb-2" title="${review.rating}/5">
+                           ${stars}
+                       </div>
+                       <div class="review-comment">${review.comment}</div>
+                   </div>
+               `;
+           });
+           reviewsContainer.innerHTML = html;
+       }
+
+       // Gestion du formulaire d'avis
+       if (reviewForm) {
+           reviewForm.addEventListener('submit', function(e) {
+               e.preventDefault();
+
+               const formData = new FormData(this);
+               const rating = formData.get('rating');
+               const comment = formData.get('comment');
+
+               if (!rating) {
+                   alert('Veuillez sélectionner une note');
+                   return;
+               }
+
+               if (!comment.trim()) {
+                   alert('Veuillez saisir un commentaire');
+                   return;
+               }
+
+               const submitBtn = this.querySelector('button[type="submit"]');
+               const originalText = submitBtn.innerHTML;
+               submitBtn.innerHTML = 'Publication...';
+               submitBtn.disabled = true;
+
+               fetch(`/courses/${courseId}/review/`, {
+                   method: 'POST',
+                   headers: {
+                       'X-CSRFToken': getCookie('csrftoken'),
+                   },
+                   body: formData
+               })
+               .then(response => response.json())
+               .then(data => {
+                   if (data.success) {
+                       alert(data.message);
+                       this.reset();
+                       loadReviews();
+                       // Recharger la page pour mettre à jour la note moyenne
+                       setTimeout(() => location.reload(), 1000);
+                   } else {
+                       alert(data.error || 'Une erreur est survenue');
+                   }
+               })
+               .catch(error => {
+                   console.error('Erreur:', error);
+                   alert('Une erreur est survenue lors de la publication');
+               })
+               .finally(() => {
+                   submitBtn.innerHTML = originalText;
+                   submitBtn.disabled = false;
+               });
+           });
+       }
+
+       // Initialisation
+       loadUserReaction();
+       loadReviews();
+   });
+   </script>
+</body>
+
+</html>

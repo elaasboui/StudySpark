@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Accès interdit{% endblock %}
+{% block content %}
+<section class="tp-section pt-80 pb-80">
+  <div class="container text-center">
+    <h1 class="mb-3">403 - Accès interdit</h1>
+    <p class="mb-4">Vous n'avez pas l'autorisation d'accéder à cette page.</p>
+    {% if user.is_authenticated %}
+      <a class="tp-btn" href="/">Retour à l'accueil</a>
+    {% else %}
+      <a class="tp-btn" href="/signin/">Se connecter</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base_groups.html' %}
+{% block title %}Supprimer membre{% endblock %}
+{% block content %}
+<section class="tp-section pt-60 pb-60">
+  <div class="container">
+    <div class="tp-card p-4">
+      <h4>Supprimer {{ membership.user.username }} du groupe {{ group.name }} ?</h4>
+      <form method="post">
+        {% csrf_token %}
+        <button class="tp-btn tp-btn-danger">Confirmer</button>
+        <a class="tp-btn tp-btn-3" href="{% url 'groups:members' group.pk %}">Annuler</a>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

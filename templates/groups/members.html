@@ -1,0 +1,68 @@
+{% extends 'base_groups.html' %}
+{% block title %}Membres - {{ group.name }}{% endblock %}
+{% block content %}
+<section class="breadcrumb__area include-bg pt-60 pb-60" data-background="/assets/img/breadcrumb/breadcrumb-bg-1.jpg">
+  <div class="container">
+    <h3 class="breadcrumb__title">Membres - {{ group.name }}</h3>
+  </div>
+  <hr/>
+</section>
+
+<section class="tp-section pt-60 pb-60">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="tp-card p-4">
+          <h4 class="mb-3">Liste des membres</h4>
+          <ul class="list-group">
+            {% for m in memberships %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                  {{ m.user.username }}
+                  <small class="text-muted">- {{ m.get_role_display }}{% if m.is_responsible %} (responsable){% endif %}</small>
+                </span>
+                <form method="post" action="{% url 'groups:member_remove' group.pk m.pk %}">
+                  {% csrf_token %}
+                  <button class="tp-btn tp-btn-2 tp-btn-danger" onclick="return confirm('Supprimer ce membre ?');">Supprimer</button>
+                </form>
+              </li>
+            {% empty %}
+              <li class="list-group-item">Aucun membre.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="tp-card p-4 mb-3">
+          <a class="tp-btn tp-btn-3" href="{% url 'groups:detail' group.pk %}">← Retour au groupe</a>
+        </div>
+        <div class="tp-card p-4">
+          <h4 class="mb-3">Ajouter un membre</h4>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="mb-3">
+              <label class="form-label">Utilisateur</label>
+              {{ form.user }}
+              {{ form.user.errors.as_ul }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Rôle</label>
+              {{ form.role }}
+              {{ form.role.errors.as_ul }}
+            </div>
+            <div class="form-check mb-3">
+              {{ form.is_responsible }}
+              <label class="form-check-label">Enseignant responsable</label>
+              {{ form.is_responsible.errors.as_ul }}
+            </div>
+            <button class="tp-btn">Ajouter</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

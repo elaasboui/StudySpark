@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django
+*.log
+staticfiles/
+media/
+
+# SQLite DB (use Postgres in all envs)
+5TWIN.sqlite3
+
+# Virtualenv
+venv/
+
+# IDE/editor
+.vscode/
+.idea/
+*.code-workspace# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.env
+.env.*
+
+# Django
+*.log
+staticfiles/
+media/
+
+# IDE/editor
+.vscode/
+.idea/
+*.iml
+# ensure .env is ignored
+.env
+.env.*
+
+# OS junk
+.DS_Store
+Thumbs.db

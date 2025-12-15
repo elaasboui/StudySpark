@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Admin - {% block page_title %}Panel{% endblock %}{% endblock %}
+
+{% block content %}
+<style>
+  .admin-layout { display: flex; gap: 0; min-height: calc(100vh - 120px); }
+  .admin-sidebar {
+    width: 260px;
+    border-right: 1px solid #e9ecef;
+    background: #fff;
+    position: sticky; top: 0; align-self: flex-start;
+    height: calc(100vh - 80px);
+  }
+  .admin-sidebar .brand { padding: 18px 20px; border-bottom: 1px solid #e9ecef; font-weight: 600; font-size: 18px; }
+  .admin-nav { list-style: none; margin: 0; padding: 10px 0; }
+  .admin-nav li { margin: 0; }
+  .admin-nav a { display: block; padding: 12px 20px; color: #333; text-decoration: none; }
+  .admin-nav a:hover { background: #f6f7fb; }
+  .admin-nav a.active { background: #eef4ff; color: #0d6efd; border-left: 3px solid #0d6efd; padding-left: 17px; }
+  .admin-content { flex: 1; padding: 24px; }
+  .admin-header { display:flex; justify-content: space-between; align-items:center; margin-bottom: 16px; }
+  .admin-messages .alert { border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; }
+  .alert-success { background: #e8f7ee; color: #136b3a; border: 1px solid #bfe8cd; }
+  .alert-error, .alert-danger { background: #fde8e8; color: #842029; border: 1px solid #f5c2c7; }
+  .alert-warning { background: #fff3cd; color: #664d03; border: 1px solid #ffecb5; }
+  .alert-info { background: #e7f1ff; color: #084298; border: 1px solid #b6d4fe; }
+  @media (max-width: 992px) { .admin-sidebar { position:static; height:auto; width: 100%; } .admin-layout { flex-direction: column; } }
+  .muted { color: #6c757d; }
+</style>
+
+<section class="tp-section pt-30 pb-30">
+  <div class="container-fluid">
+    <div class="admin-layout">
+      <!-- Left sidebar menu -->
+      <aside class="admin-sidebar">
+        <div class="brand">Administration</div>
+        <ul class="admin-nav">
+          <li><a href="{% url 'adminpanel:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">📊 Tableau de bord</a></li>
+          <li><a href="{% url 'adminpanel:users_list' %}" class="{% if request.resolver_match.url_name in 'users_list users_create users_edit users_delete' %}active{% endif %}">👤 Utilisateurs</a></li>
+          <li><a href="{% url 'adminpanel:groups_list' %}" class="{% if request.resolver_match.url_name in 'groups_list groups_create groups_edit groups_delete' %}active{% endif %}">👥 Groupes</a></li>
+          <li><a href="{% url 'adminpanel:events_list' %}" class="{% if request.resolver_match.url_name in 'events_list events_create events_edit events_delete' %}active{% endif %}">📅 Évènements</a></li>
+          <li><a href="/dj-admin/" target="_blank">⚙️ Django Admin</a></li>
+          <li><a href="/" class="muted">⟵ Retour au site</a></li>
+        </ul>
+      </aside>
+
+      <!-- Right content area -->
+      <main class="admin-content">
+        <div class="admin-header">
+          <h2 class="mb-0">{% block admin_title %}{% endblock %}</h2>
+        </div>
+
+        <!-- Django messages -->
+        <div class="admin-messages">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        {% block admin_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  </section>
+{% endblock %}

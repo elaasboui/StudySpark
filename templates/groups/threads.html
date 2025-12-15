@@ -1,0 +1,159 @@
+{% extends 'base_groups.html' %}
+{% block title %}Forum - {{ group.name }}{% endblock %}
+{% block content %}
+<section class="group-hero">
+  <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+    <div class="mb-3 mb-md-0">
+      <h1 class="mb-1">Forum de discussion</h1>
+      <div class="small text-muted">{{ group.name }}</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="tp-btn tp-btn-3" href="{% url 'groups:detail' group.pk %}">
+        <i class="fa fa-arrow-left me-2"></i>Retour au groupe
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="tp-section pt-40 pb-60">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="tp-card p-4 shadow-sm rounded-3 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0"><i class="fa fa-comments me-2"></i>Sujets de discussion</h4>
+            <span class="badge bg-primary rounded-pill">{{ threads|length }}</span>
+          </div>
+          
+          <div class="vstack gap-3" id="thread-list">
+            {% for t in threads %}
+              <div class="thread-item d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center p-4" data-thread-id="{{ t.pk }}">
+                <div class="me-auto mb-3 mb-md-0">
+                  <a href="{% url 'groups:thread_detail' group.pk t.pk %}" class="text-decoration-none">
+                    <h5 class="mb-2">{{ t.title }}</h5>
+                  </a>
+                  <div class="small text-muted">
+                    <i class="fa fa-user me-1"></i> {{ t.author.username }} 
+                    <i class="fa fa-calendar ms-2 me-1"></i> {{ t.created_at|date:"d/m/Y H:i" }} 
+                    <i class="fa fa-comment ms-2 me-1"></i> {{ t.posts.count }} réponse{% if t.posts.count != 1 %}s{% endif %}
+                  </div>
+                </div>
+                <a href="{% url 'groups:thread_detail' group.pk t.pk %}" class="tp-btn tp-btn-3 btn-sm">
+                  <i class="fa fa-eye me-1"></i>Voir le sujet
+                </a>
+              </div>
+            {% empty %}
+              <div class="text-center py-5">
+                <i class="fa fa-comments fa-4x text-muted mb-4"></i>
+                <h5 class="mb-3">Aucun sujet de discussion</h5>
+                <p class="text-muted mb-4">Soyez le premier à démarrer une discussion dans ce forum.</p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4">
+        {% if is_member %}
+        <div class="tp-card p-4 shadow-sm rounded-3 mb-4 sticky-top" style="top: 100px;">
+          <h5 class="mb-3"><i class="fa fa-plus-circle me-2"></i>Nouveau sujet</h5>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Titre du sujet</label>
+              {{ form.title }}
+              {{ form.title.errors.as_ul }}
+            </div>
+            <button class="tp-btn w-100" type="submit">
+              <i class="fa fa-paper-plane me-2"></i>Créer le sujet
+            </button>
+          </form>
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-4">
+          <h5 class="alert-heading"><i class="fa fa-info-circle me-2"></i>Accès restreint</h5>
+          <p>Vous devez rejoindre ce groupe pour créer de nouveaux sujets de discussion.</p>
+          <a class="tp-btn tp-btn-3" href="{% url 'groups:join' group.pk %}">
+            <i class="fa fa-user-plus me-2"></i>Rejoindre le groupe
+          </a>
+        </div>
+        {% endif %}
+        
+        <div class="tp-card p-4">
+          <h5 class="mb-3"><i class="fa fa-info-circle me-2"></i>À propos du groupe</h5>
+          <div class="d-flex align-items-center mb-3">
+            {% if group.image %}
+              <img src="{{ group.image.url }}" alt="{{ group.name }}" class="rounded-circle me-3" width="50" height="50">
+            {% else %}
+              <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                <i class="fa fa-users text-white"></i>
+              </div>
+            {% endif %}
+            <div>
+              <strong>{{ group.name }}</strong>
+              <div class="small text-muted">{{ group.memberships.count }} membres</div>
+            </div>
+          </div>
+          <p class="small text-muted">{{ group.description|truncatewords:15 }}</p>
+          <a class="tp-btn tp-btn-3 w-100" href="{% url 'groups:detail' group.pk %}">
+            <i class="fa fa-arrow-left me-2"></i>Retour au groupe
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function() {
+    const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${wsScheme}://${window.location.host}/ws/groups/{{ group.pk }}/forum/`);
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (!data || !data.type) return;
+      if (data.type === 'thread.created') {
+        const threadList = document.getElementById('thread-list');
+        if (!threadList) return;
+        
+        // Check if thread already exists
+        if (threadList.querySelector(`[data-thread-id="${data.id}"]`)) return;
+        
+        const div = document.createElement('div');
+        div.className = 'thread-item d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center p-4';
+        div.setAttribute('data-thread-id', data.id);
+        div.innerHTML = `
+          <div class="me-auto mb-3 mb-md-0">
+            <a href="{% url 'groups:thread_detail' group.pk 0 %}`.replace('/0', `/${data.id}`) + `" class="text-decoration-none">
+              <h5 class="mb-2">${data.title}</h5>
+            </a>
+            <div class="small text-muted">
+              <i class="fa fa-user me-1"></i> ${data.author} 
+              <i class="fa fa-calendar ms-2 me-1"></i> maintenant 
+              <i class="fa fa-comment ms-2 me-1"></i> 0 réponses
+            </div>
+          </div>
+          <a href="{% url 'groups:thread_detail' group.pk 0 %}`.replace('/0', `/${data.id}`) + `" class="tp-btn tp-btn-3 btn-sm">
+            <i class="fa fa-eye me-1"></i>Voir le sujet
+          </a>
+        `;
+        threadList.prepend(div);
+      }
+    };
+  })();
+</script>
+<style>
+  .form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+  }
+  
+  .form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  }
+</style>
+{% endblock %}

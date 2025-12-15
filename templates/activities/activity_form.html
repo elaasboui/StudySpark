@@ -1,0 +1,433 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="no-js" lang="zxx">
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <title>{% if form.instance.pk %}Modifier{% else %}Créer{% endif %} une activité - StudySpark</title>
+   <meta name="description" content="">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+   <!-- Favicon -->
+   <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/logo/image.png' %}">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+   <link rel="stylesheet" href="{% static 'css/meanmenu.css' %}">
+   <link rel="stylesheet" href="{% static 'css/animate.css' %}">
+   <link rel="stylesheet" href="{% static 'css/slick.css' %}">
+   <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+   <link rel="stylesheet" href="{% static 'css/nice-select.css' %}">
+   <link rel="stylesheet" href="{% static 'css/font-awesome-pro.css' %}">
+   <link rel="stylesheet" href="{% static 'css/elegent-icons.css' %}">
+   <link rel="stylesheet" href="{% static 'css/spacing.css' %}">
+   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+   
+   <style>
+      .ai-generator-section {
+         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+         color: white;
+         padding: 1.5rem;
+         border-radius: 12px;
+         margin-bottom: 1.5rem;
+         box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+      }
+      .ai-status {
+         font-size: 0.9rem;
+         font-style: italic;
+      }
+      .generate-btn {
+         background: rgba(255,255,255,0.2);
+         border: 2px solid white;
+         color: white;
+         padding: 8px 20px;
+         border-radius: 8px;
+         font-weight: 600;
+         transition: all 0.3s ease;
+      }
+      .generate-btn:hover:not(:disabled) { 
+         background: white; 
+         color: #667eea; 
+      }
+      .places-type-section {
+         border: 1px solid #dee2e6;
+         border-radius: 8px;
+         padding: 1.5rem;
+         margin-bottom: 1.5rem;
+      }
+      .form-check-input.places-type-radio {
+         margin-right: 10px;
+      }
+      .limited-places-field {
+         transition: all 0.3s ease;
+         opacity: 0.6;
+      }
+      .limited-places-field.active {
+         opacity: 1;
+      }
+      .quiz-detection {
+         background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+         padding: 0.5rem 1rem;
+         border-radius: 6px;
+         margin-top: 0.5rem;
+         font-size: 0.85rem;
+         display: none;
+         color: white;
+      }
+      .spinner {
+         display: none;
+         width: 16px;
+         height: 16px;
+         border: 2px solid #ffffff40;
+         border-top: 2px solid white;
+         border-radius: 50%;
+         animation: spin 0.8s linear infinite;
+         margin-left: 8px;
+      }
+      @keyframes spin {
+         0% { transform: rotate(0deg); }
+         100% { transform: rotate(360deg); }
+      }
+   </style>
+</head>
+<body>
+   {% load static %}
+   <header>
+      <!-- Votre header existant (inchangé) -->
+      <div class="tp-header__area tp-header__transparent">
+         <div class="tp-header__main" id="header-sticky">
+            <div class="container">
+               <div class="row align-items-center">
+                  <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-6">
+                     <div class="logo has-border">
+                        <a href="{% url 'home' %}">
+                           <img src="{% static 'img/logo/image.png' %}" alt="logo" style="width:190px; height:85px;">
+                        </a>
+                     </div>
+                  </div>
+                  <div class="col-xxl-6 col-xl-6 col-lg-7 d-none d-lg-block">
+                     <div class="main-menu">
+                        <nav id="mobile-menu">
+                           <ul>
+                              <li><a href="{% url 'home' %}">Home</a></li>
+                              <li><a href="#">About</a></li>
+                              <li class="has-dropdown">
+                                 <a href="#">Courses</a>
+                                 <ul class="submenu">
+                                    <li><a href="#">Courses List</a></li>
+                                    <li><a href="#">Course Details</a></li>
+                                 </ul>
+                              </li>
+                              <li class="has-dropdown">
+                                 <a href="#">Pages</a>
+                                 <ul class="submenu">
+                                    {% if request.user.is_authenticated %}
+                                    <li><a href="/profile/">Profil</a></li>
+                                    <li><a href="{% url 'logout' %}">Déconnexion</a></li>
+                                    {% else %}
+                                    <li><a href="{% url 'signin' %}">Connexion</a></li>
+                                    <li><a href="{% url 'signup' %}">Inscription</a></li>
+                                    {% endif %}
+                                 </ul>
+                              </li>
+                              <li><a href="{% url 'activities:list' %}">Activités</a></li>
+                           </ul>
+                        </nav>
+                     </div>
+                  </div>
+                  <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6 col-6">
+                     <div class="tp-header__main-right d-flex justify-content-end align-items-center pl-30">
+                        <div class="header-acttion-btns d-flex align-items-center d-none d-md-flex">
+                           {% if user.is_authenticated %}
+                           <a href="{% url 'logout' %}" class="tp-btn br-0">
+                              <span>Déconnexion</span>
+                           </a>
+                           {% else %}
+                           <a href="{% url 'signin' %}" class="tp-btn br-0">
+                              <span>Connexion</span>
+                           </a>
+                           {% endif %}
+                        </div>
+                        <div class="tp-header__hamburger ml-50 d-lg-none">
+                           <button class="hamburger-btn offcanvas-open-btn">
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                           </button>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </header>
+
+   <main>
+      <!-- Breadcrumb -->
+      <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay"
+           data-background="{% static 'img/breadcrumb/event.jpg' %}">
+         <div class="container">
+            <div class="row">
+               <div class="col-xxl-12">
+                  <div class="breadcrumb__content p-relative z-index-1">
+                     <h3 class="breadcrumb__title">{% if form.instance.pk %}Modifier{% else %}Créer{% endif %} une activité</h3>
+                     <div class="breadcrumb__list">
+                        <span><a href="{% url 'home' %}">Accueil</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span><a href="{% url 'activities:list' %}">Activités</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span>{% if form.instance.pk %}Modifier{% else %}Créer{% endif %}</span>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <!-- Formulaire -->
+      <div class="tp-event-3__section pt-120 pb-120 p-relative fix" style="background-color:#fff;">
+         <div class="container">
+            <div class="row justify-content-center">
+               <div class="col-lg-8">
+                  <h1 class="text-center mb-4">
+                     {% if form.instance.pk %}Modifier{% else %}Créer{% endif %} une Activité
+                  </h1>
+
+                  <!-- Section IA -->
+                  <div class="ai-generator-section">
+                     <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                           <h5>Générateur IA Intelligent</h5>
+                           <p class="mb-0 ai-status" id="ai-status">
+                              Génération automatique adaptée au type d'activité
+                           </p>
+                           <div class="quiz-detection" id="quiz-detection">
+                              <strong>Quiz détecté!</strong> L'IA générera un quiz complet avec questions et réponses
+                           </div>
+                        </div>
+                        <button type="button" id="manual-generate-btn" class="generate-btn d-flex align-items-center">
+                           Générer le contenu
+                           <div class="spinner" id="generate-spinner"></div>
+                        </button>
+                     </div>
+                  </div>
+
+                  <!-- Formulaire -->
+                  <form method="post" novalidate id="activity-form">
+                     {% csrf_token %}
+                     {% if form.non_field_errors %}
+                     <div class="alert alert-danger" role="alert">
+                        {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
+                     </div>
+                     {% endif %}
+
+                     <!-- Titre -->
+                     <div class="mb-3">
+                        <label class="form-label">{{ form.title.label }}</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.title.errors %}{{ e }}<br>{% endfor %}</div>
+                        {% endif %}
+                        <div class="form-text">
+                           Tapez un titre puis passez à un autre champ pour générer automatiquement.
+                           <strong>Astuce:</strong> Incluez "quiz" dans le titre pour générer un quiz!
+                        </div>
+                     </div>
+
+                     <!-- Dates -->
+                     <div class="row">
+                        <div class="col-md-6 mb-3">
+                           <label class="form-label">{{ form.start_date.label }}</label>
+                           {{ form.start_date }}
+                           {% if form.start_date.errors %}
+                           <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.start_date.errors %}{{ e }}<br>{% endfor %}</div>
+                           {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                           <label class="form-label">{{ form.end_date.label }}</label>
+                           {{ form.end_date }}
+                           {% if form.end_date.errors %}
+                           <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.end_date.errors %}{{ e }}<br>{% endfor %}</div>
+                           {% endif %}
+                        </div>
+                     </div>
+
+                     <!-- Nombre maximum de participants (limité uniquement) -->
+                     <div class="places-type-section">
+                        <h5 class="mb-3">Gestion des participants</h5>
+                        <div class="mb-3">
+                           <label class="form-label">{{ form.max_participants.label }}</label>
+                           {{ form.max_participants }}
+                           {% if form.max_participants.errors %}
+                           <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.max_participants.errors %}{{ e }}<br>{% endfor %}</div>
+                           {% endif %}
+                           <div class="form-text">{{ form.max_participants.help_text }}</div>
+                        </div>
+                     </div>
+
+                     <!-- Contenu -->
+                     <div class="mb-3">
+                        <label class="form-label">{{ form.content.label }}</label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                        <div class="alert alert-danger mt-2 py-2" role="alert">{% for e in form.content.errors %}{{ e }}<br>{% endfor %}</div>
+                        {% endif %}
+                        <div class="form-text">
+                           Caractères: <span id="charCount">0</span>
+                           <span id="ai-indicator"></span>
+                           <br>
+                           <small>L'IA générera automatiquement des exercices ou un quiz complet</small>
+                        </div>
+                     </div>
+
+                     <!-- Checkbox IA -->
+                     <div class="mb-3 form-check form-switch">
+                        {{ form.generate_content }}
+                        <label class="form-check-label" for="{{ form.generate_content.id_for_label }}">
+                           {{ form.generate_content.label }}
+                        </label>
+                     </div>
+
+                     <!-- Boutons -->
+                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'activities:list' %}" class="tp-btn br-0 me-md-2">Annuler</a>
+                        <button type="submit" class="tp-btn">Sauvegarder</button>
+                     </div>
+                  </form>
+               </div>
+            </div>
+         </div>
+      </div>
+   </main>
+
+   <!-- Footer (inchangé) -->
+   <footer>
+      <!-- Votre footer existant -->
+   </footer>
+
+   <!-- Scripts -->
+   <script src="{% static 'js/vendor/jquery.js' %}"></script>
+   <script src="{% static 'js/meanmenu.js' %}"></script>
+   <script src="{% static 'js/bootstrap-bundle.js' %}"></script>
+   <script src="{% static 'js/main.js' %}"></script>
+
+   <!-- SCRIPT IA INTELLIGENT -->
+   <script>
+   document.addEventListener('DOMContentLoaded', function() {
+      console.log('INITIALISATION IA INTELLIGENTE');
+
+      const $ = (s) => document.querySelector(s);
+      const titleInput = $('input[name="title"]');
+      const contentTextarea = $('textarea[name="content"]');
+      const startDateInput = $('input[name="start_date"]');
+      const endDateInput = $('input[name="end_date"]');
+      const generateBtn = $('#manual-generate-btn');
+      const spinner = $('#generate-spinner');
+      const aiStatus = $('#ai-status');
+      const quizDetection = $('#quiz-detection');
+      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+      const maxParticipants = $('#max-participants');
+
+      if (!titleInput) return console.error('Champ titre manquant');
+
+      // Détection du type
+      const detectType = (title) => title.toLowerCase().includes('quiz') ? 'quiz' : 'exercices';
+
+      // UI Type
+      const updateTypeUI = () => {
+         const title = titleInput.value.trim();
+         const type = detectType(title);
+         if (type === 'quiz' && title) {
+            quizDetection.style.display = 'block';
+            aiStatus.textContent = "L'IA générera un quiz complet avec questions et réponses";
+            generateBtn.innerHTML = 'Générer le quiz <div class="spinner" id="generate-spinner"></div>';
+         } else {
+            quizDetection.style.display = 'none';
+            aiStatus.textContent = "L'IA générera des exercices pratiques adaptés";
+            generateBtn.innerHTML = 'Générer les exercices <div class="spinner" id="generate-spinner"></div>';
+         }
+      };
+
+      // Places: limité uniquement -> toujours requis/activé
+      if (maxParticipants) {
+         maxParticipants.required = true;
+         maxParticipants.disabled = false;
+      }
+
+      // Compteur
+      const updateCharCount = () => {
+         $('#charCount').textContent = contentTextarea?.value.length || 0;
+      };
+
+      // Génération
+      const generateContent = () => {
+         const title = titleInput.value.trim();
+         if (title.length < 5) {
+            aiStatus.textContent = 'Titre trop court (min 5 caractères)';
+            aiStatus.style.color = '#ff6b6b';
+            return;
+         }
+
+         const type = detectType(title);
+         aiStatus.textContent = type === 'quiz' ? 'Génération du quiz...' : 'Génération des exercices...';
+         aiStatus.style.color = '#ffa726';
+         spinner.style.display = 'inline-block';
+         generateBtn.disabled = true;
+
+         // Durée
+         let duration = 1;
+         if (startDateInput?.value && endDateInput?.value) {
+            const start = new Date(startDateInput.value);
+            const end = new Date(endDateInput.value);
+            const diff = Math.abs(end - start);
+            duration = Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+         }
+
+         fetch('{% url "activities:generate_content" %}', {
+            method: 'POST',
+            headers: {
+               'Content-Type': 'application/json',
+               'X-CSRFToken': csrfToken?.value || '',
+               'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ title, duration })
+         })
+         .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+         })
+         .then(data => {
+            if (data.success && data.content) {
+               contentTextarea.value = data.content;
+               updateCharCount();
+               aiStatus.textContent = type === 'quiz' ? 'Quiz généré !' : 'Exercices générés !';
+               aiStatus.style.color = '#4caf50';
+            } else {
+               throw new Error(data.error || 'Erreur inconnue');
+            }
+         })
+         .catch(err => {
+            console.error(err);
+            aiStatus.textContent = 'Erreur de génération';
+            aiStatus.style.color = '#ff6b6b';
+         })
+         .finally(() => {
+            spinner.style.display = 'none';
+            generateBtn.disabled = false;
+         });
+      };
+
+      // Événements
+      titleInput.addEventListener('input', updateTypeUI);
+      titleInput.addEventListener('blur', generateContent);
+      generateBtn.addEventListener('click', generateContent);
+      contentTextarea?.addEventListener('input', updateCharCount);
+
+      // Init
+      updateTypeUI();
+      // rien pour places: limité uniquement
+      updateCharCount();
+   });
+   </script>
+</body>
+</html>

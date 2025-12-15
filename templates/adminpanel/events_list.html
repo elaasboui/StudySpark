@@ -1,0 +1,46 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% block admin_title %}Évènements{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <form class="d-flex" method="get">
+    <input type="text" name="q" value="{{ q }}" class="form-control me-2" placeholder="Rechercher (titre)">
+    <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+  </form>
+  <a class="btn btn-primary" href="{% url 'adminpanel:events_create' %}">+ Créer</a>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Titre</th>
+        <th>Organisateur</th>
+        <th>Date</th>
+        <th>Lieu</th>
+        <th>Prix</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td>{{ e.title }}</td>
+        <td>{{ e.organizer }}</td>
+        <td>{{ e.date|date:'Y-m-d H:i' }}</td>
+        <td>{{ e.location|default:'—' }}</td>
+        <td>{% if e.price %}{{ e.price }}{% else %}—{% endif %}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'adminpanel:events_edit' e.id %}">Modifier</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'adminpanel:events_delete' e.id %}">Supprimer</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center text-muted">Aucun évènement</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endblock %}

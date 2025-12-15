@@ -1,0 +1,15 @@
+{% extends 'adminpanel/base_admin.html' %}
+{% block admin_title %}Confirmer la suppression{% endblock %}
+
+{% block admin_content %}
+<div class="card">
+  <div class="card-body">
+    <p>Supprimer définitivement l'évènement <strong>{{ obj }}</strong> ? Cette action est irréversible.</p>
+    <form method="post" class="d-flex gap-2">
+      {% csrf_token %}
+      <a href="{% url 'adminpanel:events_list' %}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-danger">Supprimer</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

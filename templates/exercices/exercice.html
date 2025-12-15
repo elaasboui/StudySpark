@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Exercices - StudySpark{% endblock %}
+{% block content %}
+<main>
+  <!-- breadcrumb area start -->
+  <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay" data-background="{% static 'img/breadcrumb/event.jpg' %}">
+    <div class="container">
+      <div class="row">
+        <div class="col-xxl-12">
+          <div class="breadcrumb__content p-relative z-index-1">
+            <h3 class="breadcrumb__title">Exercices</h3>
+            <div class="breadcrumb__list">
+              <span><a href="{% url 'home' %}">Home</a></span>
+              <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+              <span>Exercices</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- breadcrumb area end -->
+  <!-- exercices grid area start -->
+  <section class="course__area pt-120 pb-120">
+    <div class="container">
+      <div class="mb-40">
+        <form class="row g-3" method="get">
+          <div class="col-md-2">
+            <label class="form-label d-block mb-2">Type</label>
+            <select name="type" class="form-control">
+              <option value="">Tous</option>
+              {% for choice in type_choices %}
+                <option value="{{ choice.0 }}" {% if type == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label d-block mb-2">Difficulté</label>
+            <select name="difficulty" class="form-control">
+              <option value="">Toutes</option>
+              {% for choice in difficulty_choices %}
+                <option value="{{ choice.0 }}" {% if difficulty == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label d-block mb-2">Points min.</label>
+            <input type="number" name="min_points" class="form-control" placeholder="0" value="{{ min_points }}"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label d-block mb-2">Recherche</label>
+            <input name="search" class="form-control" placeholder="Titre, description..." value="{{ search }}"/>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label d-block mb-2">&nbsp;</label>
+            <button type="submit" class="tp-btn w-100">Filtrer</button>
+          </div>
+        </form>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div class="course__view">
+            <h4>{% with count=exercices|length %}{{ count }} exercice{% if count != 1 %}s{% endif %} trouvé{% if count != 1 %}s{% endif %}{% endwith %}</h4>
+          </div>
+          <div>
+            {% if user.is_authenticated and user.role == 'teacher' %}
+            <button id="show-form-btn" class="tp-btn br-0"><span>Créer un exercice</span><div class="transition"></div></button>
+            {% elif user.is_authenticated and user.role == 'student' %}
+              <span class="text-muted">Seuls les enseignants peuvent créer des exercices.</span>
+            {% else %}
+            <a href="{% url 'signin' %}" class="tp-btn br-0"><span>Se connecter pour créer</span><div class="transition"></div></a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <!-- Create Form (hidden by default) -->
+      {% if user.is_authenticated and user.role == 'teacher' %}
+      <div id="create-form" class="card p-4 mb-40" style="display:none;">
+        <h4 class="mb-3">Créer un nouvel exercice</h4>
+        <form method="POST" action="{% url 'exercices:list' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label d-block mb-2">Titre *</label>
+                <input type="text" name="title" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label d-block mb-2">Description</label>
+                <textarea name="description" class="form-control" rows="3"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label d-block mb-2">Question *</label>
+                <textarea name="question" class="form-control" rows="3" required></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label d-block mb-2">Réponse *</label>
+                <textarea name="answer" class="form-control" rows="3" required></textarea>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="id_type" class="form-label d-block mb-2">Type *</label>
+                <select name="type" id="id_type" class="form-select" required>
+                  <option value="">-- Sélectionner --</option>
+                  {% for choice in type_choices %}
+                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="id_difficulty" class="form-label d-block mb-2">Difficulté *</label>
+                <select name="difficulty" id="id_difficulty" class="form-select" required>
+                  <option value="">-- Sélectionner --</option>
+                  {% for choice in difficulty_choices %}
+                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="id_points" class="form-label d-block mb-2">Points *</label>
+                <input type="number" name="points" id="id_points" class="form-control" required min="1">
+              </div>
+              <div class="mb-3">
+                <label for="id_pdf_file" class="form-label d-block mb-2">Fichier PDF (optionnel)</label>
+                <input type="file" name="pdf_file" id="id_pdf_file" class="form-control" accept=".pdf">
+                <small class="form-text text-muted">Joignez un PDF pour enrichir l'exercice (max 10MB).</small>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="tp-btn">Enregistrer</button>
+            <button type="button" id="cancel-form-btn" class="tp-btn-grey">Annuler</button>
+          </div>
+        </form>
+      </div>
+      {% endif %}
+      <div class="row" id="exercices-grid">
+        {% for exercice in exercices %}
+        <div class="col-lg-4 col-md-6">
+          <div class="tp-courses__item mb-30">
+            <div class="tp-courses__thumb w-img fix p-relative">
+              {% if exercice.pdf_file %}
+                <object data="{{ exercice.pdf_file.url }}" 
+                        type="application/pdf" 
+                        width="100%" 
+                        height="200px" 
+                        style="border: none; background: white;">
+                  <div style="background: #f8f9fa; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-file-pdf" style="font-size: 64px; color: #dc3545;"></i>
+                    <p class="small text-muted mt-2">PDF non supporté—<a href="{{ exercice.pdf_file.url }}" download>Téléchargez ici</a></p>
+                  </div>
+                </object>
+                <div class="position-absolute bottom-0 end-0 p-2">
+                  <a href="{{ exercice.pdf_file.url }}" class="btn btn-sm btn-primary" download title="Télécharger PDF">
+                    <i class="fa-solid fa-download"></i>
+                  </a>
+                </div>
+              {% else %}
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 200px; display: flex; align-items: center; justify-content: center;">
+                  <i class="fa-light fa-clipboard-question" style="font-size: 64px; color: white;"></i>
+                </div>
+              {% endif %}
+              <span class="tp-courses__cat cat-color-1 position-absolute top-10 start-10">
+                <a href="{% url 'exercices:exercice_detail' exercice.id %}">{{ exercice.get_type_display }}</a>
+              </span>
+            </div>
+            <div class="tp-courses__content white-bg">
+              <div class="tp-courses__meta">
+                <span>
+                  {% if exercice.difficulty == 'easy' %}
+                    <i class="fa-solid fa-circle" style="color: #10b981; font-size: 8px;"></i> Facile
+                  {% elif exercice.difficulty == 'medium' %}
+                    <i class="fa-solid fa-circle" style="color: #f59e0b; font-size: 8px;"></i> Moyen
+                  {% elif exercice.difficulty == 'hard' %}
+                    <i class="fa-solid fa-circle" style="color: #ef4444; font-size: 8px;"></i> Difficile
+                  {% endif %}
+                </span>
+                <span><i class="fa-light fa-star"></i> {{ exercice.points }} pts</span>
+              </div>
+              <h3 class="tp-courses__title"><a href="{% url 'exercices:exercice_detail' exercice.id %}">{{ exercice.title }}</a></h3>
+              <div class="text-center px-3 mb-3">
+                <p class="small text-muted" style="min-height: 60px; line-height: 1.6;">{{ exercice.question|truncatewords:15 }}</p>
+              </div>
+              <div class="tp-courses__price d-flex justify-content-between align-items-center border-top pt-3">
+                <div class="small">
+                  <i class="fa-light fa-user"></i> {{ exercice.author.first_name }}
+                </div>
+                <div>
+                  <a href="{% url 'exercices:exercice_detail' exercice.id %}" class="tp-btn-2 tp-btn-3">Résoudre</a>
+                 
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><p>Aucun exercice pour l'instant.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <!-- exercices grid area end -->
+</main>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const showFormBtn = document.getElementById('show-form-btn');
+    const cancelFormBtn = document.getElementById('cancel-form-btn');
+    const createForm = document.getElementById('create-form');
+   
+    if (showFormBtn) {
+      showFormBtn.addEventListener('click', function() {
+        createForm.style.display = createForm.style.display === 'none' ? 'block' : 'none';
+      });
+    }
+   
+    if (cancelFormBtn) {
+      cancelFormBtn.addEventListener('click', function() {
+        createForm.style.display = 'none';
+      });
+    }
+  });
+</script>
+{% endblock %}

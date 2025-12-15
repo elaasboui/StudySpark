@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscription à l'activité</title>
+  <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+</head>
+<body class="bg-light">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Confirmer l'inscription</h5>
+          </div>
+          <div class="card-body">
+            <p class="mb-3">
+              Vous êtes sur le point de vous inscrire à l'activité:
+            </p>
+            <ul class="list-group mb-3">
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>Titre</span>
+                <strong>{{ activity.title }}</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>Début</span>
+                <strong>{{ activity.start_date|date:"d/m/Y à H:i" }}</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>Fin</span>
+                <strong>{{ activity.end_date|date:"d/m/Y à H:i" }}</strong>
+              </li>
+              {% if activity.max_participants > 0 %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>Places</span>
+                <strong>{{ activity.participant_count }} / {{ activity.max_participants }}</strong>
+              </li>
+              {% endif %}
+            </ul>
+
+            <form method="post">
+              {% csrf_token %}
+              {{ form.as_p }}
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'activities:detail' activity.pk %}" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary">Confirmer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="{% static 'js/bootstrap-bundle.js' %}"></script>
+</body>
+</html>

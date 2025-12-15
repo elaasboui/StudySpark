@@ -1,0 +1,107 @@
+{% load static i18n %}
+<!doctype html>
+<html class="no-js" lang="{{ LANGUAGE_CODE }}">
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <title>StudySpark</title>
+   <meta name="description" content="">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+   <!-- Favicon -->
+   <link rel="shortcut icon" type="image/x-icon" href="{% static 'statassets/img/logo/image.png' %}">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+   <!-- CSS via Django static -->
+   <link rel="stylesheet" href="{% static 'assets/css/bootstrap.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/meanmenu.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/animate.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/slick.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/magnific-popup.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/nice-select.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/font-awesome-pro.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/elegent-icons.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/spacing.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/main.css' %}">
+</head>
+
+<body>
+   <!-- preloader -->
+   <div class="tp-preloader">
+      <div class="tp-preloader__center">
+         <span>
+            <!-- ton svg inchangé -->
+         </span>
+      </div>
+   </div>
+
+   <!-- Header -->
+   <header>
+      <div class="tp-header__area tp-header__transparent">
+         <div class="tp-header__main" id="header-sticky">
+            <div class="container">
+               <div class="row align-items-center">
+                  <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-6">
+                     <div class="logo has-border">
+                        <a href="{% url 'home' %}">
+                           <img src="{% static 'assets/img/logo/image.png' %}" alt="logo" style="width:190px; height:85px;">
+                        </a>
+                     </div>
+                  </div>
+
+                  <div class="col-xxl-6 col-xl-6 col-lg-7 d-none d-lg-block">
+                     <div class="main-menu">
+                        <nav id="mobile-menu">
+                           <ul>
+                              <li><a href="{% url 'home' %}">{% trans "Home" %}</a></li>
+                              <li><a href="{% url 'about' %}">{% trans "About" %}</a></li>
+                              <li><a href="{% url 'courses' %}">{% trans "Courses" %}</a></li>
+                              <li><a href="{% url 'events' %}">{% trans "Events" %}</a></li>
+                              <li><a href="{% url 'blog' %}">{% trans "Blog" %}</a></li>
+
+                              {% if request.user.is_authenticated %}
+                                 <li><a href="{% url 'profile' %}">{% trans "My Profile" %}</a></li>
+                                 <li><a href="{% url 'logout' %}">{% trans "Logout" %}</a></li>
+                              {% else %}
+                                 <li><a href="{% url 'signin' %}">{% trans "Sign In" %}</a></li>
+                                 <li><a href="{% url 'signup' %}">{% trans "Sign Up" %}</a></li>
+                              {% endif %}
+                           </ul>
+                        </nav>
+                     </div>
+                  </div>
+
+                  <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6 col-6">
+                     <div class="tp-header__main-right d-flex justify-content-end align-items-center pl-30">
+                        {% if user.is_authenticated %}
+                           <a href="{% url 'profile' %}" class="tp-btn br-0 mr-10">
+                              <i class="fa fa-user" style="color: aliceblue;"></i>
+                           </a>
+                           <a href="{% url 'logout' %}" class="tp-btn br-0">{% trans "Logout" %}</a>
+                        {% else %}
+                           <a href="{% url 'signin' %}" class="tp-btn br-0">{% trans "Book a Visit" %}</a>
+                        {% endif %}
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </header>
+
+   <!-- Profile Content -->
+   <main class="container py-5">
+      <div class="profile-card p-4 shadow rounded bg-light">
+         <h2><i class="fa fa-user-circle me-2"></i> {% trans "My Profile" %}</h2>
+         <p><strong>{% trans "Username" %}:</strong> {{ request.user.username }}</p>
+         <p><strong>{% trans "Name" %}:</strong> {{ request.user.first_name }} {{ request.user.last_name }}</p>
+         <p><strong>{% trans "Email" %}:</strong> {{ request.user.email }}</p>
+         <p><strong>{% trans "Role" %}:</strong> {{ request.user.role|default:"user" }}</p>
+      </div>
+   </main>
+
+   <!-- JS -->
+   <script src="{% static 'assets/js/bootstrap-bundle.js' %}"></script>
+   <script src="{% static 'assets/js/main.js' %}"></script>
+</body>
+</html>

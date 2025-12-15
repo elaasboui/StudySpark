@@ -1,0 +1,336 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="no-js" lang="zxx">
+<head>
+   <meta charset="utf-8">
+   <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <title>StudySpark</title>
+   <meta name="description" content="">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+   <!-- Place favicon.ico in the root directory -->
+   <link rel="shortcut icon" type="image/x-icon" href="assets/img/logo/image.png">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+   <link rel="stylesheet" href="{% static 'css/meanmenu.css' %}">
+   <link rel="stylesheet" href="{% static 'css/animate.css' %}">
+   <link rel="stylesheet" href="{% static 'css/slick.css' %}">
+   <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+   <link rel="stylesheet" href="{% static 'css/nice-select.css' %}">
+   <link rel="stylesheet" href="{% static 'css/font-awesome-pro.css' %}">
+   <link rel="stylesheet" href="{% static 'css/elegent-icons.css' %}">
+   <link rel="stylesheet" href="{% static 'css/spacing.css' %}">
+   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+   <!-- Preloader and other header content remains the same -->
+{% load static %}
+     <header>
+         <div class="tp-header__area tp-header__transparent">
+            <div class="tp-header__main" id="header-sticky">
+               <div class="container">
+                  <div class="row align-items-center">
+                     <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-6">
+                        <div class="logo has-border">
+                           <a href="index.html">
+<img src="{% static 'img/logo/image.png' %}" alt="logo" style="width:190px; height:85px;">
+                           </a>
+                        </div>
+                     </div>
+                     <div class="col-xxl-6 col-xl-6 col-lg-7 d-none d-lg-block">
+                        <div class="main-menu">
+                           <nav id="mobile-menu">
+                              <ul>
+                                 <li >
+                                    <a href="index.html">Home</a>
+                                    
+                                    
+                                 
+                                 </li>
+                                 <li>
+                                    <a href="about-us.html">About</a>
+                                 </li>
+                                 <li class="has-dropdown">
+                                    <a href="course.html">Courses</a>
+                                    <ul class="submenu">
+                                       <li><a href="course-list.html">Courses List</a></li>
+                                       <li><a href="course.html">Courses Grid</a></li>
+                                       <li><a href="course-details.html">Course Details</a></li>
+                                       <li><a href="cart.html">Cart</a></li>
+                                       <li><a href="checkout.html">Checkout</a></li>
+                                    </ul>
+                                 </li>
+                                 <li class="has-dropdown">
+                                    <a href="#">Pages</a>
+                                    <ul class="submenu">
+                                       <li><a href="event.html">Events</a></li>
+                                       <li><a href="event-details.html">Event Details</a></li>
+                                       <li><a href="instructor.html">Instructor V1</a></li>
+                                       <li><a href="instructor-2.html">Instructor V2</a></li>
+                                       <li><a href="instructor-details.html">Instructor Details</a></li>
+                                       <li><a href="wishlist.html">Wishlist</a></li>
+                                       {% if request.user.is_authenticated %}
+                                       <li><a href="/profile/">View profil</a></li>
+                                       <li><a href="/auth/logout/">Logout</a></li>
+                                       {% else %}
+                                       <li><a href="/signin/">Sign In</a></li>
+                                       <li><a href="/signup/">Sign Up</a></li>
+                                       {% endif %}
+                                       <li><a href="faq.html">Faq</a></li>
+                                       <li><a href="404.html">404</a></li>
+                                    </ul>
+                                 </li>
+                                 <li>
+                                    <a href="event.html">Events</a>
+                                 </li>
+                              
+                           
+                              </ul>
+                           </nav>
+                        </div>
+                     </div>
+                     <div class="col-xxl-4 col-xl-4 col-lg-3 col-md-6 col-6">
+                        <div class="tp-header__main-right d-flex justify-content-end align-items-center pl-30">
+                           <div class="header-acttion-btns d-flex align-items-center d-none d-md-flex">
+                              {% if user.is_authenticated %}
+                           <li class="has-dropdown">
+                                    <a href="blog.html">
+    <i class="fa fa-user" style="color: aliceblue; width: 100px;"></i>
+</a>
+
+
+                                 </li>
+
+                              <a href="{% url 'logout' %}" class="tp-btn br-0">
+                                 <span>Logout</span>
+                                 <div class="transition"></div>
+                              </a>
+                              {% else %}
+                              <a href="tel:+(443)003030266" class="tp-phone-btn d-none d-xl-block"><i class="fa-thin fa-phone"></i>+(443)00
+                                 303 0266 <span></span></a>
+                              <a href="{% url 'signin' %}" class="tp-btn br-0">
+                                 <span>Sign In <i class="fa-regular fa-arrow-right"></i> </span>
+                                 <div class="transition"></div>
+                              </a>
+                              {% endif %}
+                           </div>
+                           <div class="tp-header__hamburger ml-50 d-lg-none">
+                              <button class="hamburger-btn offcanvas-open-btn">
+                                 <span></span>
+                                 <span></span>
+                                 <span></span>
+                              </button>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </header>
+   <main>
+      <!-- Breadcrumb area -->
+      <div class="breadcrumb__area include-bg pt-200 pb-150 breadcrumb__overlay"
+           data-background="{% static 'img/breadcrumb/event.jpg' %}">
+         <div class="container">
+            <div class="row">
+               <div class="col-xxl-12">
+                  <div class="breadcrumb__content p-relative z-index-1">
+                     <h3 class="breadcrumb__title">Events</h3>
+                     <div class="breadcrumb__list">
+                        <span><a href="{% url 'home' %}">Home</a></span>
+                        <span class="dvdr"><i class="fa-regular fa-angle-right"></i></span>
+                        <span>Events</span>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+        <!-- Add New Course Button (Teacher Only) -->
+        {% if request.user.is_authenticated and request.user.role == 'teacher' %}
+        <div class="mb-4 text-end">
+            <a href="{% url 'add_course' %}" class="btn btn-primary">Add New Course</a>
+        </div>
+        {% endif %}
+
+        <!-- Tab & Sorting -->
+        <div class="course__tab-inner grey-bg-2 mb-50">
+            <div class="row align-items-center">
+                <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-6">
+                    <div class="course__tab-wrapper d-flex align-items-center">
+                        <div class="course__tab-btn">
+                            <ul class="nav nav-tabs" id="courseTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="grid-tab" data-bs-toggle="tab"
+                                            data-bs-target="#grid" type="button" role="tab"
+                                            aria-controls="grid" aria-selected="true">Grid View</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="list-tab" data-bs-toggle="tab"
+                                            data-bs-target="#list" type="button" role="tab"
+                                            aria-controls="list" aria-selected="false">List View</button>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="course__view">
+                            <h4>Showing {{ courses|length }} courses</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-6">
+                    <div class="course__sort d-flex justify-content-sm-end">
+                        <div class="course__sort-inner">
+                            <select>
+                                <option selected disabled>Default</option>
+                                <option>English Speaking</option>
+                                <option>Web Design</option>
+                                <option>Web Development</option>
+                                <option>Android App</option>
+                                <option>UI Design</option>
+                                <option>Wordpress Dev</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Tab Content -->
+        <div class="row">
+            <div class="col-xxl-12">
+                <div class="course__tab-conent pb-40">
+                    <div class="tab-content" id="courseTabContent">
+
+                        <!-- Grid View -->
+                        <div class="tab-pane fade show active" id="grid" role="tabpanel" aria-labelledby="grid-tab">
+                            <div class="tp-courses-2__section">
+                                <div class="tp-courses-2__tab-content">
+                                    <div class="row">
+                                        {% for course in courses %}
+                                        <div class="col-lg-4 col-md-6">
+                                            <div class="tp-courses__item mb-30">
+                                                <div class="tp-courses__thumb w-img fix p-relative">
+                                                    {% if course.image %}
+                                                    <img src="{{ course.image.url }}" alt="{{ course.title }}">
+                                                    {% else %}
+                                                    <img src="{% static 'assets/img/default-course.jpg' %}" alt="{{ course.title }}">
+                                                    {% endif %}
+                                                    <span class="tp-courses__cat cat-color-1">
+                                                        <a href="#">{{ course.category }}</a>
+                                                    </span>
+                                                </div>
+                                                <div class="tp-courses__content white-bg">
+                                                    <div class="tp-courses__meta">
+                                                        <span class="tp-ratting"><i class="icon_star_alt"></i> {{ course.rating }} ({{ course.reviews_count }})</span>
+                                                        <span><i class="icon_heart_alt"></i>{{ course.likes }}</span>
+                                                        <span><i class="fa-light fa-user"></i>{{ course.students_count }}</span>
+                                                    </div>
+                                                    <h3 class="tp-courses__title"><a href="{% url 'course_detail' course.id %}">{{ course.title }}</a></h3>
+                                                    <div class="tp-courses__avata">
+                                                        <img src="{{ course.instructor.profile_image.url }}" alt="">
+                                                        <span><a href="#">{{ course.instructor.get_full_name }}</a></span>
+                                                    </div>
+                                                    <div class="tp-courses__price d-flex justify-content-between">
+                                                        <div class="tp-courses__time">
+                                                            <span><a href="{% url 'course_detail' course.id %}" class="more-btn">Read More <i class="fa-regular fa-arrow-right"></i></a></span>
+                                                        </div>
+                                                        <div class="tp-courses__value">
+                                                            <span>{% if course.price > 0 %}${{ course.price }}{% else %}Free{% endif %}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% empty %}
+                                        <p>No courses available.</p>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- List View -->
+                        <div class="tab-pane fade" id="list" role="tabpanel" aria-labelledby="list-tab">
+                            <div class="row">
+                                {% for course in courses %}
+                                <div class="col-xxl-12">
+                                    <div class="tp-courses-4__item white-bg mb-30 fix">
+                                        <div class="row gx-0">
+                                            <div class="col-xxl-4 col-xl-4 col-lg-4">
+                                                <div class="tp-courses-4__thumb w-img fix p-relative">
+                                                    <a href="{% url 'course_detail' course.id %}">
+                                                        {% if course.image %}
+                                                        <img src="{{ course.image.url }}" alt="{{ course.title }}">
+                                                        {% else %}
+                                                        <img src="{% static 'assets/img/default-course.jpg' %}" alt="{{ course.title }}">
+                                                        {% endif %}
+                                                    </a>
+                                                    <span class="tp-courses__cat cat-color-1"><a href="#">{{ course.category }}</a></span>
+                                                </div>
+                                            </div>
+                                            <div class="col-xxl-8 col-xl-8 col-lg-8">
+                                                <div class="tp-courses-4__content-wrapper">
+                                                    <div class="tp-courses-4__content">
+                                                        <div class="tp-courses-4__meta">
+                                                            <span class="tp-ratting"><i class="icon_star_alt"></i> {{ course.rating }} ({{ course.reviews_count }})</span>
+                                                            <span><i class="icon_heart_alt"></i>{{ course.likes }}</span>
+                                                            <span><i class="fa-light fa-user"></i>{{ course.students_count }}</span>
+                                                        </div>
+                                                        <h3 class="tp-courses-4__title">
+                                                            <a href="{% url 'course_detail' course.id %}">{{ course.title }}</a>
+                                                        </h3>
+                                                        <div class="tp-courses-4__summary mb-25">
+                                                            <p>{{ course.description|truncatechars:150 }}</p>
+                                                        </div>
+                                                        <div class="tp-courses-4__avata">
+                                                            <img src="{{ course.instructor.profile_image.url }}" alt="">
+                                                            <span><a href="#">{{ course.instructor.get_full_name }}</a></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="tp-courses-4__price d-flex justify-content-between">
+                                                        <div class="tp-courses-4__value">
+                                                            <span>{% if course.price > 0 %}${{ course.price }}{% else %}Free{% endif %}</span>
+                                                        </div>
+                                                        <div class="tp-courses__time">
+                                                            <span><a href="{% url 'course_detail' course.id %}" class="more-btn">More Details <i class="fa-regular fa-arrow-right"></i></a></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <p>No courses available.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="row">
+            <div class="col-xxl-12">
+                <div class="basic-pagination">
+                    <nav>
+                        <ul>
+                            <li><a href="#"><i class="far fa-angle-left"></i></a></li>
+                            <li><a href="#">1</a></li>
+                            <li><span class="current">2</span></li>
+                            <li><a href="#">3</a></li>
+                            <li><a href="#"><i class="far fa-angle-right"></i></a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends 'base_groups.html' %}
+{% load static %}
+
+{% block title %}Groupes - StudySpark{% endblock %}
+
+{% block content %}
+  <!-- groups hero with background image -->
+  <section class="groups-hero has-image">
+    <div class="container text-center">
+      <h1 class="mb-3">Découvrez nos Groupes d'Étude</h1>
+      <p class="subtitle mb-4">Rejoignez des communautés d'apprentissage selon votre niveau et vos matières préférées</p>
+      <div class="stats-counter d-inline-block mx-3">
+        <div class="number">{{ groups|length }}</div>
+        <div class="label">Groupes</div>
+      </div>
+      <div class="stats-counter d-inline-block mx-3">
+        <div class="number">{{ subject_count|default:0 }}</div>
+        <div class="label">Matières</div>
+      </div>
+      <div class="stats-counter d-inline-block mx-3">
+        <div class="number">{{ level_count|default:0 }}</div>
+        <div class="label">Niveaux</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- groups grid area start -->
+  <section class="course__area pt-80 pb-120">
+    <div class="container">
+      <div class="filter-form mb-5">
+        <form class="row g-4 align-items-end" method="get">
+          <div class="col-md-3">
+            <label class="form-label">Niveau</label>
+            <select name="level" class="form-select">
+              <option value="">Tous les niveaux</option>
+              <option value="primaire" {% if filter.level == 'primaire' %}selected{% endif %}>Primaire</option>
+              <option value="college" {% if filter.level == 'college' %}selected{% endif %}>Collège</option>
+              <option value="lycee" {% if filter.level == 'lycee' %}selected{% endif %}>Lycée</option>
+              <option value="universite" {% if filter.level == 'universite' %}selected{% endif %}>Université</option>
+              <option value="unclassified" {% if filter.level == 'unclassified' %}selected{% endif %}>Sans niveau</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Matière</label>
+            <select name="subject" class="form-select">
+              <option value="">Toutes les matières</option>
+              <option value="math" {% if filter.subject == 'math' %}selected{% endif %}>Mathématiques</option>
+              <option value="physique" {% if filter.subject == 'physique' %}selected{% endif %}>Physique</option>
+              <option value="chimie" {% if filter.subject == 'chimie' %}selected{% endif %}>Chimie</option>
+              <option value="informatique" {% if filter.subject == 'informatique' %}selected{% endif %}>Informatique</option>
+              <option value="langues" {% if filter.subject == 'langues' %}selected{% endif %}>Langues</option>
+              <option value="autre" {% if filter.subject == 'autre' %}selected{% endif %}>Autre</option>
+              <option value="unclassified" {% if filter.subject == 'unclassified' %}selected{% endif %}>Sans matière</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Recherche</label>
+            <input name="q" class="form-control" placeholder="Nom, description, tags..." value="{{ filter.q }}"/>
+          </div>
+          <div class="col-md-2">
+            <button class="tp-btn w-100" type="submit"><i class="fa fa-search me-2"></i>Filtrer</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="course__view">
+          <h4 class="mb-0">{% with count=groups|length %}{{ count }} groupe{% if count != 1 %}s{% endif %} trouvé{% if count != 1 %}s{% endif %}{% endwith %}</h4>
+        </div>
+        <div>
+          {% if user.is_authenticated %}
+          <a href="{% url 'groups:create' %}" class="tp-btn tp-btn-3"><i class="fa fa-plus me-2"></i>Créer un groupe</a>
+          {% else %}
+          <a href="{% url 'signin' %}" class="tp-btn tp-btn-3"><i class="fa fa-sign-in me-2"></i>Se connecter pour créer</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-4">
+        {% for g in groups %}
+        <div class="col-lg-4 col-md-6 fade-in-up" data-animation-delay="{{ forloop.counter }}">
+          <div class="group-card h-100">
+            <div class="position-relative">
+              {% if g.image %}
+              <img src="{{ g.image.url }}" alt="{{ g.name }}" class="cover">
+              {% else %}
+              <div class="cover d-flex align-items-center justify-content-center bg-gradient-primary">
+                <i class="fa fa-users fa-3x text-white opacity-50"></i>
+              </div>
+              {% endif %}
+              <div class="position-absolute top-0 end-0 m-3">
+                <span class="badge bg-primary rounded-pill">{{ g.memberships.count }} membres</span>
+              </div>
+            </div>
+            <div class="p-4">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="card-title mb-0">
+                  <a href="{% url 'groups:detail' g.pk %}" class="text-decoration-none text-dark">{{ g.name }}</a>
+                </h5>
+                <span class="text-muted small">{{ g.created_at|date:"d/m/Y" }}</span>
+              </div>
+              <p class="card-text text-muted mb-3">{{ g.description|truncatewords:15 }}</p>
+              <div class="group-badges mb-3">
+                {% if g.level %}<span class="badge">{{ g.get_level_display }}</span>{% endif %}
+                {% if g.subject %}<span class="badge">{{ g.get_subject_display }}</span>{% endif %}
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                  <div class="avatar-group">
+                    {% for membership in g.memberships.all|slice:":3" %}
+                      {% if membership.user.profile_image and membership.user.profile_image.url %}
+                        <img src="{{ membership.user.profile_image.url }}" 
+                             alt="{{ membership.user.username }}" 
+                             class="rounded-circle border border-white" 
+                             width="32" height="32"
+                             data-bs-toggle="tooltip" 
+                             title="{{ membership.user.username }}">
+                      {% else %}
+                        <div class="rounded-circle border border-white d-flex align-items-center justify-content-center bg-primary text-white" 
+                             style="width: 32px; height: 32px;"
+                             data-bs-toggle="tooltip" 
+                             title="{{ membership.user.username }}">
+                          <i class="fa fa-user"></i>
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                    {% if g.memberships.count > 3 %}
+                      <span class="badge bg-light text-dark rounded-circle" data-bs-toggle="tooltip" title="+{{ g.memberships.count|add:"-3" }} autres">+{{ g.memberships.count|add:"-3" }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <a href="{% url 'groups:detail' g.pk %}" class="tp-btn tp-btn-3 btn-sm">Voir le groupe</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="text-center py-5">
+            <i class="fa fa-users fa-4x text-muted mb-3"></i>
+            <h4 class="mb-3">Aucun groupe trouvé</h4>
+            <p class="text-muted mb-4">Essayez de modifier vos filtres ou créez votre propre groupe d'étude.</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'groups:create' %}" class="tp-btn tp-btn-3"><i class="fa fa-plus me-2"></i>Créer un groupe</a>
+            {% else %}
+            <a href="{% url 'signin' %}" class="tp-btn tp-btn-3"><i class="fa fa-sign-in me-2"></i>Se connecter pour créer</a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <!-- groups grid area end -->
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Add fade-in animations
+  document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.fade-in-up');
+    cards.forEach((card, index) => {
+      card.style.animationDelay = `${index * 0.1}s`;
+      card.classList.add('animated');
+    });
+  });
+</script>
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  
+  .fade-in-up.animated {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+  
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+  }
+  
+  .avatar-group .rounded-circle {
+    margin-left: -8px;
+    border: 2px solid white;
+    transition: all 0.2s ease;
+  }
+  
+  .avatar-group .rounded-circle:hover {
+    transform: translateY(-3px);
+    z-index: 10;
+  }
+  
+  .avatar-group .rounded-circle:first-child {
+    margin-left: 0;
+  }
+</style>
+{% endblock %}

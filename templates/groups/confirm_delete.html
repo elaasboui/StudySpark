@@ -1,0 +1,14 @@
+{% extends 'base_groups.html' %}
+{% load static %}
+
+{% block content %}
+<main class="container pt-4">
+  <h1>Supprimer le groupe</h1>
+  <p>Confirmez la suppression de "{{ group.name }}"</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="tp-btn" type="submit">Confirmer</button>
+    <a href="{% url 'groups:detail' group.pk %}" class="tp-btn">Annuler</a>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends 'base_groups.html' %}
+{% load static %}
+
+{% block title %}Documents - {{ group.name }}{% endblock %}
+
+{% block content %}
+<section class="group-hero">
+  <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+    <div class="mb-3 mb-md-0">
+      <h1 class="mb-1">Documents du groupe</h1>
+      <div class="small text-muted">{{ group.name }}</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="tp-btn tp-btn-3" href="{% url 'groups:detail' group.pk %}">
+        <i class="fa fa-arrow-left me-2"></i>Retour au groupe
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0"><i class="fa fa-folder-open me-2"></i>Documents partagés</h4>
+        <span class="badge bg-primary rounded-pill">{{ documents|length }}</span>
+      </div>
+      
+      {% if documents %}
+        <div class="vstack gap-3">
+          {% for d in documents %}
+            <div class="doc-item d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center p-4">
+              <div class="me-auto mb-3 mb-md-0">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fa fa-file-alt fa-2x text-primary me-3"></i>
+                  <div>
+                    <div class="name h5 mb-1">
+                      <a href="{{ d.file.url }}" download class="text-decoration-none">
+                        {{ d.file.name|cut:'group_docs/' }}
+                      </a>
+                    </div>
+                    <div class="meta small">
+                      <i class="fa fa-user me-1"></i> {{ d.uploader.username }} 
+                      <i class="fa fa-calendar ms-2 me-1"></i> {{ d.created_at|date:'d/m/Y H:i' }}
+                    </div>
+                  </div>
+                </div>
+                {% if d.description %}
+                  <p class="mb-0 mt-2 text-muted">{{ d.description }}</p>
+                {% endif %}
+              </div>
+              <div class="d-flex gap-2">
+                <a href="{{ d.file.url }}" download class="tp-btn tp-btn-3 btn-sm">
+                  <i class="fa fa-download me-1"></i>Télécharger
+                </a>
+                {% if is_owner_or_teacher or d.uploader_id == request.user.id %}
+                <form method="post" action="{% url 'groups:document_delete' group.pk d.pk %}" class="mb-0">
+                  {% csrf_token %}
+                  <button class="tp-btn btn-sm" type="submit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce document ?')">
+                    <i class="fa fa-trash me-1"></i>Supprimer
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="tp-card p-5 text-center">
+          <i class="fa fa-file fa-4x text-muted mb-4"></i>
+          <h5 class="mb-3">Aucun document partagé</h5>
+          <p class="text-muted mb-4">Ce groupe n'a pas encore de documents partagés.</p>
+          {% if is_owner_or_teacher %}
+            <p class="text-muted">En tant que responsable, vous pouvez ajouter des documents ci-contre.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+      {% if is_member %}
+      <div class="tp-card p-4 mb-4">
+        <h5 class="mb-3"><i class="fa fa-cloud-upload-alt me-2"></i>Ajouter un document</h5>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+              <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ form.file.label }}</label>
+            {{ form.file }}
+            <div class="form-text">Taille maximale 10 Mo. Formats acceptés: PDF, DOC, DOCX, TXT, PPT, PPTX.</div>
+            {% if form.file.errors %}
+              <div class="text-danger small mt-1">{{ form.file.errors }}</div>
+            {% endif %}
+          </div>
+          <button class="tp-btn w-100" type="submit">
+            <i class="fa fa-upload me-2"></i>Téléverser
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <div class="alert alert-info">
+        <h5 class="alert-heading"><i class="fa fa-info-circle me-2"></i>Accès restreint</h5>
+        <p>Vous devez rejoindre ce groupe pour voir et télécharger les documents.</p>
+        <a class="tp-btn tp-btn-3" href="{% url 'groups:join' group.pk %}">
+          <i class="fa fa-user-plus me-2"></i>Rejoindre le groupe
+        </a>
+      </div>
+      {% endif %}
+      
+      <div class="tp-card p-4">
+        <h5 class="mb-3"><i class="fa fa-info-circle me-2"></i>À propos du groupe</h5>
+        <div class="d-flex align-items-center mb-3">
+          {% if group.image %}
+            <img src="{{ group.image.url }}" alt="{{ group.name }}" class="rounded-circle me-3" width="50" height="50">
+          {% else %}
+            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+              <i class="fa fa-users text-white"></i>
+            </div>
+          {% endif %}
+          <div>
+            <strong>{{ group.name }}</strong>
+            <div class="small text-muted">{{ group.memberships.count }} membres</div>
+          </div>
+        </div>
+        <p class="small text-muted">{{ group.description|truncatewords:15 }}</p>
+        <a class="tp-btn tp-btn-3 w-100" href="{% url 'groups:detail' group.pk %}">
+          <i class="fa fa-arrow-left me-2"></i>Retour au groupe
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+  .doc-item {
+    border-left: 4px solid #3b82f6;
+    transition: all 0.3s ease;
+  }
+  
+  .doc-item:hover {
+    border-left-color: #60a5fa;
+    transform: translateX(5px);
+  }
+  
+  .form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+  }
+  
+  .form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  }
+</style>
+{% endblock %}
